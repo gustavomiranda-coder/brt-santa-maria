@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Consulta rápida de linhas e Boxes do terminal BRT">
+  <title>Linhas do Terminal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23ffd400'/%3E%3Ctext x='256' y='340' font-size='260' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230b0f14'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===================== TELA 1: CONSULTA ===================== -->
+  <main id="tela-consulta" class="tela ativa" aria-label="Consulta rápida">
+    <header class="topo">
+      <div class="busca-wrap">
+        <input
+          id="busca"
+          type="search"
+          inputmode="search"
+          placeholder="Linha, destino ou apelido…"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label="Buscar linha, destino ou palavra-chave">
+        <button id="btn-limpar-busca" class="btn-x" type="button" aria-label="Limpar busca" hidden>✕</button>
+      </div>
+
+      <div class="linha-ia">
+        <button id="btn-ia" type="button" class="btn-ia">Perguntar à IA ✨</button>
+      </div>
+
+      <div id="faixa-filtro" class="faixa-filtro" hidden>
+        <span id="texto-filtro">Filtrando: Box 01</span>
+        <button id="btn-limpar-box" type="button" class="btn-limpar-box">✕ Limpar Box</button>
+      </div>
+    </header>
+
+    <section class="conteudo">
+      <div id="card-ia" class="card-ia" aria-live="polite" hidden></div>
+
+      <h2 class="rotulo">Boxes e Estações</h2>
+      <div id="grade-boxes" class="grade-boxes" role="group" aria-label="Boxes do terminal e categoria Estações"></div>
+
+      <h2 class="rotulo" id="contador-resultados">Linhas</h2>
+      <div id="resultados" class="resultados" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- ===================== TELA 2: GERENCIAR ===================== -->
+  <main id="tela-gerenciar" class="tela" aria-label="Gerenciamento e backup">
+    <header class="topo topo-simples">
+      <h1>Gerenciar linhas</h1>
+    </header>
+
+    <section class="conteudo">
+
+      <form id="form-linha" class="cartao" autocomplete="off" novalidate>
+        <h2 id="titulo-form" class="titulo-cartao">Nova linha</h2>
+        <input type="hidden" id="campo-id">
+
+        <label for="campo-numero">Número da linha</label>
+        <input id="campo-numero" type="text" inputmode="text" maxlength="12" placeholder="Ex.: 3304" required>
+
+        <label for="campo-destino">Destino principal</label>
+        <input id="campo-destino" type="text" maxlength="200" placeholder="Ex.: BRT Santa Maria para Total Ville" required>
+
+        <label for="campo-box">Box de embarque ou categoria</label>
+        <select id="campo-box" required></select>
+        <p class="ajuda">Escolha "Estações" para registrar a linha também na categoria do corredor BRT. O mesmo número de linha pode ficar no Box e em Estações.</p>
+
+        <label for="campo-palavras">Palavras-chave / apelidos</label>
+        <input id="campo-palavras" type="text" maxlength="200" placeholder="Ex.: total ville, expansao (separe por vírgula)">
+
+        <label for="campo-obs">Observação (opcional)</label>
+        <textarea id="campo-obs" rows="3" maxlength="300" placeholder="Ex.: Passa ao lado do hospital. Em Estações, use uma linha por estação (✅ ativa / ⛔ desativada)"></textarea>
+
+        <div class="linha-botoes">
+          <button type="submit" id="btn-salvar" class="btn btn-primario">Salvar linha</button>
+          <button type="button" id="btn-cancelar" class="btn btn-secundario" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <div class="cartao" id="cartao-ia">
+        <h2 class="titulo-cartao">Inteligência Artificial (opcional)</h2>
+        <p class="ajuda">Cole sua chave gratuita do Google Gemini (crie em aistudio.google.com/apikey). Ela fica salva só neste aparelho e não entra no backup. Sem chave ou sem internet, a busca offline continua funcionando normalmente.</p>
+        <label for="campo-chave-ia">Chave de API do Google Gemini</label>
+        <input id="campo-chave-ia" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Cole a chave aqui">
+        <p id="status-chave-ia" class="ajuda status-chave"></p>
+        <div class="linha-botoes">
+          <button type="button" id="btn-salvar-chave" class="btn btn-primario">Salvar chave</button>
+          <button type="button" id="btn-remover-chave" class="btn btn-perigo" hidden>Remover chave</button>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="titulo-cartao">Backup</h2>
+        <p class="ajuda">Exporte um arquivo JSON para guardar seus dados. Importar substitui tudo o que está salvo no aparelho.</p>
+        <div class="linha-botoes">
+          <button type="button" id="btn-exportar" class="btn btn-secundario">⬇ Exportar JSON</button>
+          <button type="button" id="btn-importar" class="btn btn-secundario">⬆ Importar JSON</button>
+        </div>
+        <input type="file" id="arquivo-importar" accept="application/json,.json" hidden>
+      </div>
+
+      <h2 class="rotulo" id="contador-cadastradas">Linhas cadastradas</h2>
+      <div id="lista-cadastradas" class="lista-cadastradas"></div>
+    </section>
+  </main>
+
+  <!-- ===================== NAVEGAÇÃO INFERIOR ===================== -->
+  <nav class="nav-inferior" aria-label="Navegação principal">
+    <button type="button" class="nav-btn ativo" data-alvo="tela-consulta">
+      <span class="nav-icone" aria-hidden="true">🔎</span>
+      <span>Consulta</span>
+    </button>
+    <button type="button" class="nav-btn" data-alvo="tela-gerenciar">
+      <span class="nav-icone" aria-hidden="true">⚙️</span>
+      <span>Gerenciar</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
