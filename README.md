@@ -1,40 +1,26 @@
 # 🚌 Piu Piu — Guia Operacional BRT Santa Maria
 
-**Piu Piu** é um Progressive Web App (PWA) *mobile-first* e *offline-first* desenvolvido para consulta rápida de linhas, boxes de embarque, estações do corredor BRT Sul e frequências de horários no **Terminal BRT Santa Maria (DF)**.
-
-Criado para agilizar o atendimento e a orientação aos passageiros na operação diária do terminal, funcionando instantaneamente mesmo sem conexão com a internet.
+**Piu Piu** é um Progressive Web App (PWA) *mobile-first* e *offline-first* desenvolvido para agilizar a consulta de linhas, boxes de embarque, estações do corredor BRT Sul e frequências de horários no **Terminal BRT Santa Maria (DF)**.
 
 ---
 
-## 🎯 Funcionalidades Principais
+## ❗ Problema
+No dia a dia do Terminal BRT Santa Maria, a alta rotatividade de passageiros, a variedade de linhas (paradoras, expressas, conexões e saídas especiais por horário) e a instabilidade de sinal de internet móvel dentro das plataformas dificultam a consulta rápida. Dependências de planilhas pesadas, anotações dispersas ou memória geram atrasos no atendimento e aumentam o risco de embarque incorreto.
 
-* **Navegação Rápida em Grade 3x3:** Acesso direto aos **Boxes 01 a 08** e a uma aba dedicada exclusivamente às **Estações** do corredor BRT Sul.
-* **Busca Inteligente Offline:** Pesquisa instantânea por número da linha, destino, palavras-chave, estações intermediárias (Park Way, Catetinho, Periquito, Santos Dumont, Terminal Asa Sul) ou pontos de interesse (como hospitais no HRSM e Plano Piloto).
-* **Frequência e Horários:** Exibição clara dos intervalos e janelas de operação das linhas principais (ex.: `0.255` a cada 15 min, `2302` a cada 6 min, `2301` e `251.6` a partir das 15h e saídas especiais a partir das 16h).
-* **Gestão Dinâmica (`localStorage`):** Interface integrada para cadastrar, editar ou atualizar linhas, boxes e frequências diretamente pelo celular conforme mudanças operacionais.
-* **Assistente de IA Opcional (Google Gemini API):** Integração via chave própria do usuário para responder dúvidas complexas sobre itinerários com base na base de dados local do terminal.
-* **100% Offline e Instalável (PWA):** Utiliza *Service Worker* (`sw.js`) e `manifest.json` para instalação nativa na tela inicial do Android e funcionamento completo sem sinal de rede.
+## 💡 Solução
+Um aplicativo web leve, instalável direto no Android e **100% funcional sem internet**, que organiza a operação do terminal em uma grade visual intuitiva (Boxes 01 a 08 + Estações) com busca instantânea em tempo real. Quando conectado, o app também oferece suporte inteligente para dúvidas complexas de itinerário.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
-
-* **HTML5 Semântico**
-* **CSS3** (Layout responsivo *mobile-first*, paleta de alto contraste em amarelo, azul, preto e branco)
-* **JavaScript (ES6+)** (Manipulação de DOM, filtros em tempo real e persistência via `localStorage`)
-* **PWA APIs** (`manifest.json` e `Service Worker` para cache offline)
-* **Google Gemini API** (`gemini-2.5-flash` para consultas assistidas por IA)
+## 🎯 Público-Alvo
+* **Equipe de Apoio e Operação do Terminal (Jovens Aprendizes, fiscais e orientadores):** Para responder dúvidas dos usuários em segundos durante o embarque.
+* **Passageiros do Transporte Coletivo do DF:** Usuários recorrentes ou eventuais que precisam identificar rapidamente qual linha e qual box atendem ao seu destino.
 
 ---
 
-## 📂 Estrutura do Projeto
-
-```text
-brt-santa-maria/
-├── index.html      # Estrutura principal da interface e modais de cadastro/configuração
-├── style.css       # Estilização mobile-first, cards, badges de frequência e grade 3x3
-├── app.js          # Base de dados inicial, motor de busca offline, CRUD e integração Gemini
-├── manifest.json   # Metadados do PWA para instalação nativa no Android
-├── sw.js           # Service Worker responsável pelo cache e funcionamento offline
-└── icon-512.png    # Ícone oficial do aplicativo (512x512px)
+## 🔄 Fluxo Principal de Uso
+1. **Abertura Instantânea:** O usuário abre o ícone do app na tela inicial do celular (mesmo em Modo Avião / sem sinal).
+2. **Escolha de Consulta:**
+   * **Por Box ou Estação:** Toca diretamente no card desejado na grade 3x3 (Boxes 01 a 08 ou Estações do corredor).
+   * **Por Busca Rápida:** Digita o número da linha, bairro, estação intermediária ou ponto de interesse (ex.: "hospital", "Rodoviária", "Park Way") na barra de pesquisa
 
