@@ -82,7 +82,4 @@ Em desenvolvimento
 
 O projeto encontra-se em fase de construção e validação do MVP.
 
----
 
-## 👤 Autor
-Desenvolvido por **Gustavo Miranda**.
