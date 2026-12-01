@@ -37,3 +37,4 @@ brt-santa-maria/
 ├── manifest.json   # Metadados do PWA para instalação nativa no Android
 ├── sw.js           # Service Worker responsável pelo cache e funcionamento offline
 └── icon-512.png    # Ícone oficial do aplicativo (512x512px)
+
