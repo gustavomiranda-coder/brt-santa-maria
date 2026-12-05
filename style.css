@@ -13,9 +13,9 @@
   --raio: 16px;
   --altura-nav: 64px;
 }
-
+ 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+ 
 html, body {
   margin: 0;
   background: var(--fundo);
@@ -24,21 +24,21 @@ html, body {
   font-size: 16px;
   line-height: 1.3;
 }
-
+ 
 body {
   min-height: 100vh;
   padding-bottom: calc(var(--altura-nav) + env(safe-area-inset-bottom, 0px) + 16px);
   overscroll-behavior-y: contain;
 }
-
+ 
 h1, h2 { margin: 0; }
-
+ 
 button { font: inherit; color: inherit; }
-
+ 
 /* ===== Telas ===== */
 .tela { display: none; }
 .tela.ativa { display: block; }
-
+ 
 .topo {
   position: sticky;
   top: 0;
@@ -47,11 +47,11 @@ button { font: inherit; color: inherit; }
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
   border-bottom: 1px solid var(--borda);
 }
-
+ 
 .topo-simples h1 { font-size: 22px; padding: 6px 4px; }
-
+ 
 .conteudo { padding: 12px; max-width: 720px; margin: 0 auto; }
-
+ 
 .rotulo {
   font-size: 13px;
   letter-spacing: 0.08em;
@@ -59,10 +59,10 @@ button { font: inherit; color: inherit; }
   color: var(--texto-suave);
   margin: 16px 4px 8px;
 }
-
+ 
 /* ===== Busca ===== */
 .busca-wrap { position: relative; }
-
+ 
 #busca {
   width: 100%;
   height: 56px;
@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; }
 }
 #busca:focus { border-color: var(--destaque); }
 #busca::-webkit-search-cancel-button { display: none; }
-
+ 
 .btn-x {
   position: absolute;
   right: 6px;
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; }
   background: var(--superficie-2);
   font-size: 18px;
 }
-
+ 
 /* ===== Faixa de filtro ativo ===== */
 .faixa-filtro {
   margin-top: 10px;
@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; }
   font-size: 18px;
 }
 .faixa-filtro[hidden] { display: none; }
-
+ 
 .btn-limpar-box {
   min-height: 44px;
   padding: 0 14px;
@@ -118,14 +118,14 @@ button { font: inherit; color: inherit; }
   font-size: 15px;
   white-space: nowrap;
 }
-
+ 
 /* ===== Grade 3x3: Box 01 a Box 08 + Estações ===== */
 .grade-boxes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-
+ 
 .box-btn {
   position: relative;
   min-height: 76px;
@@ -169,7 +169,7 @@ button { font: inherit; color: inherit; }
 }
 .box-btn.vazio { opacity: 0.45; }
 .box-btn:active { transform: scale(0.96); }
-
+ 
 .box-btn[aria-pressed="true"] {
   background: var(--destaque);
   border-color: var(--destaque);
@@ -179,10 +179,10 @@ button { font: inherit; color: inherit; }
 .box-btn[aria-pressed="true"] .box-rotulo,
 .box-btn[aria-pressed="true"] .box-nome,
 .box-btn[aria-pressed="true"] .box-qtd { color: var(--destaque-texto); }
-
+ 
 /* ===== Cards de resultado ===== */
 .resultados { display: flex; flex-direction: column; gap: 10px; }
-
+ 
 .card {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -193,7 +193,7 @@ button { font: inherit; color: inherit; }
   border: 2px solid var(--borda);
   border-radius: var(--raio);
 }
-
+ 
 .card-box {
   min-width: 96px;
   padding: 8px 10px;
@@ -205,14 +205,14 @@ button { font: inherit; color: inherit; }
 .card-box .rot { display: block; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .card-box .num { display: block; font-size: 48px; font-weight: 900; line-height: 1; }
 .card-box .nome { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; }
-
+ 
 .card-info { min-width: 0; }
 .card-linha { font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: 0.01em; overflow-wrap: anywhere; }
 /* Números longos (ex.: "2301 (TR25)", "3311 / 3312") */
 .card-linha.longa { font-size: 30px; }
 .card-destino { margin-top: 4px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .card-palavras { margin-top: 2px; font-size: 14px; color: var(--texto-suave); overflow-wrap: anywhere; }
-
+ 
 .vazio-msg {
   padding: 24px 12px;
   text-align: center;
@@ -221,7 +221,7 @@ button { font: inherit; color: inherit; }
   border: 2px dashed var(--borda);
   border-radius: var(--raio);
 }
-
+ 
 /* ===== Formulários / cartões ===== */
 .cartao {
   background: var(--superficie);
@@ -231,7 +231,7 @@ button { font: inherit; color: inherit; }
   margin-bottom: 14px;
 }
 .titulo-cartao { font-size: 18px; margin-bottom: 8px; }
-
+ 
 label {
   display: block;
   margin: 12px 0 6px;
@@ -239,7 +239,7 @@ label {
   font-weight: 700;
   color: var(--texto-suave);
 }
-
+ 
 input[type="text"],
 input[type="number"],
 input[type="password"],
@@ -265,11 +265,11 @@ select {
   padding-right: 40px;
 }
 input:focus, select:focus { border-color: var(--destaque); }
-
+ 
 .ajuda { margin: 0 0 6px; color: var(--texto-suave); font-size: 14px; }
-
+ 
 .linha-botoes { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-
+ 
 .btn {
   flex: 1;
   min-height: 52px;
@@ -284,10 +284,10 @@ input:focus, select:focus { border-color: var(--destaque); }
 .btn-primario { background: var(--destaque); color: var(--destaque-texto); }
 .btn-secundario { background: var(--superficie-2); border: 2px solid var(--borda); }
 .btn-perigo { background: transparent; border: 2px solid var(--perigo); color: var(--perigo); }
-
+ 
 /* ===== Lista de linhas cadastradas ===== */
 .lista-cadastradas { display: flex; flex-direction: column; gap: 10px; }
-
+ 
 .item-cad {
   background: var(--superficie);
   border: 1px solid var(--borda);
@@ -308,7 +308,7 @@ input:focus, select:focus { border-color: var(--destaque); }
 .item-cad-palavras { margin-top: 2px; font-size: 14px; color: var(--texto-suave); overflow-wrap: anywhere; }
 .item-cad .linha-botoes { margin-top: 10px; }
 .item-cad .btn { min-height: 46px; font-size: 15px; }
-
+ 
 /* ===== Observação nos cards ===== */
 .card-obs, .item-cad-obs {
   margin-top: 6px;
@@ -321,7 +321,7 @@ input:focus, select:focus { border-color: var(--destaque); }
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
-
+ 
 textarea {
   width: 100%;
   padding: 12px 14px;
@@ -335,7 +335,7 @@ textarea {
   resize: vertical;
 }
 textarea:focus { border-color: var(--destaque); }
-
+ 
 /* ===== Guia Rápido (resumo no topo dos resultados) ===== */
 .guia {
   padding: 14px;
@@ -366,7 +366,7 @@ textarea:focus { border-color: var(--destaque); }
   color: var(--destaque-texto);
   white-space: nowrap;
 }
-
+ 
 /* ===== Categoria Estações ===== */
 .box-btn.estacoes:not([aria-pressed="true"]) { border-color: var(--ia); }
 .box-btn.estacoes:not([aria-pressed="true"]) .box-num { color: var(--ia); }
@@ -375,17 +375,27 @@ textarea:focus { border-color: var(--destaque); }
 .card-box .num.txt { font-size: 22px; line-height: 1.1; padding: 6px 0; }
 .item-cad-box.estacoes { background: var(--ia); }
 .obs-linha + .obs-linha { margin-top: 3px; }
-.obs-linha.ok { color: var(--ok); font-weight: 800; }
-.obs-linha.off { color: var(--perigo); font-weight: 800; }
-
-/* Guia em modo alerta (estações desativadas) */
-.guia.alerta { border-color: var(--perigo); }
-.guia.alerta .guia-titulo { color: var(--perigo); }
-.guia.alerta .guia-resumo { font-size: 18px; font-weight: 700; }
-
+ 
+/* ===== Botão discreto "Ver no Mapa" ===== */
+.btn-maps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ia);
+  border-radius: 12px;
+  color: var(--ia);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.btn-maps:active { transform: scale(0.97); }
+ 
 /* ===== Botão e card da IA ===== */
 :root { --ia: #7aa7ff; }
-
+ 
 .linha-ia { margin-top: 10px; }
 .btn-ia {
   width: 100%;
@@ -399,7 +409,7 @@ textarea:focus { border-color: var(--destaque); }
   cursor: pointer;
 }
 .btn-ia:active { transform: scale(0.98); }
-
+ 
 .card-ia {
   margin-bottom: 8px;
   padding: 12px 14px 14px;
@@ -410,7 +420,7 @@ textarea:focus { border-color: var(--destaque); }
 .card-ia[hidden] { display: none; }
 .card-ia.aviso { border-color: var(--destaque); }
 .card-ia.erro { border-color: var(--perigo); }
-
+ 
 .ia-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ia-titulo { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; color: var(--ia); }
 .card-ia.aviso .ia-titulo { color: var(--destaque); }
@@ -441,14 +451,63 @@ textarea:focus { border-color: var(--destaque); }
 @keyframes ia-gira { to { transform: rotate(360deg); } }
 .card-ia .btn { margin-top: 10px; flex: none; width: 100%; min-height: 46px; font-size: 15px; }
 .status-chave { font-weight: 700; }
-
+ 
+/* ===== Bloco de Notas ===== */
+.lista-notas { display: flex; flex-direction: column; gap: 10px; }
+.nota {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left: 5px solid var(--destaque);
+  border-radius: var(--raio);
+  padding: 12px;
+}
+.nota-titulo { margin: 0 0 4px; font-size: 20px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.nota-texto { font-size: 17px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota-meta { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--ia); }
+.nota .linha-botoes { margin-top: 10px; }
+.nota .btn { min-height: 46px; font-size: 15px; }
+ 
+/* ===== Notas: Limpar tudo / Esvaziar lixeira ===== */
+.limpar-notas { margin-top: 14px; text-align: center; }
+.btn-limpar-tudo {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-limpar-tudo[hidden] { display: none; }
+.btn-limpar-tudo.confirmando { color: var(--perigo); border-color: var(--perigo); text-decoration: none; }
+ 
+/* ===== Abas Notas / Lixeira ===== */
+.abas-notas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.aba-nota {
+  min-height: 48px;
+  border: 2px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.aba-nota.ativa { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-texto); }
+.nota-lixeira { border-left-color: var(--ia); }
+.nota-lixeira .nota-titulo, .nota-lixeira .nota-texto { opacity: 0.85; }
+.btn.confirmando-apagar { background: var(--perigo); border-color: var(--perigo); color: #fff; }
+ 
 /* ===== Navegação inferior ===== */
 .nav-inferior {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   height: calc(var(--altura-nav) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--superficie);
@@ -468,7 +527,7 @@ textarea:focus { border-color: var(--destaque); }
 }
 .nav-icone { font-size: 22px; }
 .nav-btn.ativo { color: var(--destaque); }
-
+ 
 /* ===== Toast ===== */
 .toast {
   position: fixed;
@@ -486,7 +545,7 @@ textarea:focus { border-color: var(--destaque); }
 }
 .toast[hidden] { display: none; }
 .toast.erro { background: var(--perigo); color: #fff; }
-
+ 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
