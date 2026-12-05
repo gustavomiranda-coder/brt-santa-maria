@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+ 
   <!-- ===================== TELA 1: CONSULTA ===================== -->
   <main id="tela-consulta" class="tela ativa" aria-label="Consulta rápida">
     <header class="topo">
@@ -29,62 +29,66 @@
           aria-label="Buscar linha, destino ou palavra-chave">
         <button id="btn-limpar-busca" class="btn-x" type="button" aria-label="Limpar busca" hidden>✕</button>
       </div>
-
+ 
       <div class="linha-ia">
         <button id="btn-ia" type="button" class="btn-ia">Perguntar à IA ✨</button>
       </div>
-
+ 
       <div id="faixa-filtro" class="faixa-filtro" hidden>
         <span id="texto-filtro">Filtrando: Box 01</span>
         <button id="btn-limpar-box" type="button" class="btn-limpar-box">✕ Limpar Box</button>
       </div>
     </header>
-
+ 
     <section class="conteudo">
       <div id="card-ia" class="card-ia" aria-live="polite" hidden></div>
-
+ 
       <h2 class="rotulo">Boxes e Estações</h2>
       <div id="grade-boxes" class="grade-boxes" role="group" aria-label="Boxes do terminal e categoria Estações"></div>
-
+ 
       <h2 class="rotulo" id="contador-resultados">Linhas</h2>
       <div id="resultados" class="resultados" aria-live="polite"></div>
     </section>
   </main>
-
+ 
   <!-- ===================== TELA 2: GERENCIAR ===================== -->
   <main id="tela-gerenciar" class="tela" aria-label="Gerenciamento e backup">
     <header class="topo topo-simples">
       <h1>Gerenciar linhas</h1>
     </header>
-
+ 
     <section class="conteudo">
-
+ 
       <form id="form-linha" class="cartao" autocomplete="off" novalidate>
         <h2 id="titulo-form" class="titulo-cartao">Nova linha</h2>
         <input type="hidden" id="campo-id">
-
+ 
         <label for="campo-numero">Número da linha</label>
         <input id="campo-numero" type="text" inputmode="text" maxlength="12" placeholder="Ex.: 3304" required>
-
+ 
         <label for="campo-destino">Destino principal</label>
         <input id="campo-destino" type="text" maxlength="200" placeholder="Ex.: BRT Santa Maria para Total Ville" required>
-
+ 
+        <label for="campo-mapa">Local no Mapa (opcional)</label>
+        <input id="campo-mapa" type="text" maxlength="80" placeholder="Ex.: Rodoviária do Plano Piloto">
+        <p class="ajuda">Se ficar vazio, o botão "Ver no Mapa" usa o destino final da linha.</p>
+ 
         <label for="campo-box">Box de embarque ou categoria</label>
         <select id="campo-box" required></select>
         <p class="ajuda">Escolha "Estações" para registrar a linha também na categoria do corredor BRT. O mesmo número de linha pode ficar no Box e em Estações.</p>
-
+ 
         <label for="campo-palavras">Palavras-chave / apelidos</label>
         <input id="campo-palavras" type="text" maxlength="200" placeholder="Ex.: total ville, expansao (separe por vírgula)">
-
+ 
         <label for="campo-obs">Observação (opcional)</label>
-        <textarea id="campo-obs" rows="3" maxlength="300" placeholder="Ex.: Passa ao lado do hospital. Em Estações, use uma linha por estação (✅ ativa / ⛔ desativada)"></textarea>
-
+        <textarea id="campo-obs" rows="3" maxlength="300" placeholder="Ex.: Passa ao lado do hospital. Em Estações, use uma linha por estação"></textarea>
+ 
         <div class="linha-botoes">
           <button type="submit" id="btn-salvar" class="btn btn-primario">Salvar linha</button>
           <button type="button" id="btn-cancelar" class="btn btn-secundario" hidden>Cancelar edição</button>
         </div>
       </form>
-
+ 
       <div class="cartao" id="cartao-ia">
         <h2 class="titulo-cartao">Inteligência Artificial (opcional)</h2>
         <p class="ajuda">Cole sua chave gratuita do Google Gemini (crie em aistudio.google.com/apikey). Ela fica salva só neste aparelho e não entra no backup. Sem chave ou sem internet, a busca offline continua funcionando normalmente.</p>
@@ -96,7 +100,7 @@
           <button type="button" id="btn-remover-chave" class="btn btn-perigo" hidden>Remover chave</button>
         </div>
       </div>
-
+ 
       <div class="cartao">
         <h2 class="titulo-cartao">Backup</h2>
         <p class="ajuda">Exporte um arquivo JSON para guardar seus dados. Importar substitui tudo o que está salvo no aparelho.</p>
@@ -106,26 +110,80 @@
         </div>
         <input type="file" id="arquivo-importar" accept="application/json,.json" hidden>
       </div>
-
+ 
       <h2 class="rotulo" id="contador-cadastradas">Linhas cadastradas</h2>
       <div id="lista-cadastradas" class="lista-cadastradas"></div>
     </section>
   </main>
-
+ 
+  <!-- ===================== TELA 3: NOTAS ===================== -->
+  <main id="tela-notas" class="tela" aria-label="Bloco de notas">
+    <header class="topo topo-simples">
+      <h1>Notas rápidas</h1>
+    </header>
+ 
+    <section class="conteudo">
+      <div class="abas-notas" role="tablist" aria-label="Notas e Lixeira">
+        <button type="button" id="aba-ativas" class="aba-nota ativa" role="tab" aria-selected="true">Notas (0)</button>
+        <button type="button" id="aba-lixeira" class="aba-nota" role="tab" aria-selected="false">🗑 Lixeira (0)</button>
+      </div>
+ 
+      <div id="painel-ativas">
+      <form id="form-nota" class="cartao" autocomplete="off" novalidate>
+        <h2 id="titulo-form-nota" class="titulo-cartao">Nova nota</h2>
+        <input type="hidden" id="campo-nota-id">
+ 
+        <label for="campo-nota-titulo">Título (opcional)</label>
+        <input id="campo-nota-titulo" type="text" maxlength="60" placeholder="Ex.: Desvio na linha 3305">
+ 
+        <label for="campo-nota-texto">Anotação</label>
+        <textarea id="campo-nota-texto" rows="4" maxlength="2000" placeholder="Ex.: Recado de turno, horário provisório, aviso de desvio, dúvida de passageiro…"></textarea>
+ 
+        <p class="ajuda">Fica salva só neste aparelho e funciona sem internet. A data e a hora são registradas automaticamente.</p>
+ 
+        <div class="linha-botoes">
+          <button type="submit" id="btn-salvar-nota" class="btn btn-primario">Salvar nota</button>
+          <button type="button" id="btn-cancelar-nota" class="btn btn-secundario" hidden>Cancelar edição</button>
+        </div>
+      </form>
+ 
+      <h2 class="rotulo" id="contador-notas">Minhas notas</h2>
+      <div id="lista-notas" class="lista-notas"></div>
+      <div class="limpar-notas">
+        <button type="button" id="btn-limpar-notas" class="btn-limpar-tudo" hidden>Limpar tudo</button>
+      </div>
+      </div>
+ 
+      <div id="painel-lixeira" hidden>
+        <p class="ajuda">Notas excluídas ficam aqui até você restaurar, excluir permanentemente ou esvaziar a lixeira. Tudo fica só neste aparelho, sem internet.</p>
+        <h2 class="rotulo" id="contador-lixeira">Lixeira</h2>
+        <div id="lista-lixeira" class="lista-notas"></div>
+        <div class="limpar-notas">
+          <button type="button" id="btn-esvaziar-lixeira" class="btn-limpar-tudo" hidden>Esvaziar lixeira</button>
+        </div>
+      </div>
+    </section>
+  </main>
+ 
   <!-- ===================== NAVEGAÇÃO INFERIOR ===================== -->
   <nav class="nav-inferior" aria-label="Navegação principal">
     <button type="button" class="nav-btn ativo" data-alvo="tela-consulta">
       <span class="nav-icone" aria-hidden="true">🔎</span>
       <span>Consulta</span>
     </button>
+    <button type="button" class="nav-btn" data-alvo="tela-notas">
+      <span class="nav-icone" aria-hidden="true">📝</span>
+      <span>Notas</span>
+    </button>
     <button type="button" class="nav-btn" data-alvo="tela-gerenciar">
       <span class="nav-icone" aria-hidden="true">⚙️</span>
       <span>Gerenciar</span>
     </button>
   </nav>
-
+ 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
+ 
+ 
   <script src="app.js"></script>
 </body>
 </html>
