@@ -76,6 +76,15 @@ A aplicação ficará disponível em:
 
 ---
 
+## 🗺️ Roadmap (Próximas Funcionalidades)
+* **Galeria de Fotos Operacional (100% Offline):**
+  * **Captura e Upload Rápido:** Área dedicada para tirar fotos direto pela câmera ou importar imagens da galeria do celular (como tabelas impressas de horários, escalas, mapas e avisos do terminal).
+  * **Armazenamento Offline (`IndexedDB`):** Salvamento local das imagens comprimidas diretamente no navegador, garantindo acesso instantâneo mesmo sem sinal de internet nas plataformas.
+  * **Organização e Zoom:** Categorização por Box ou Estação, legenda rápida para busca e visualização em tela cheia com zoom para leitura fácil de horários pequenos.
+  * **Lixeira Integrada:** Suporte para mover fotos antigas para a lixeira antes da exclusão definitiva.
+ 
+---
+
 ## 🚧 Status
 Em desenvolvimento
 
