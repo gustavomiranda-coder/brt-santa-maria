@@ -8,7 +8,7 @@
 No dia a dia do Terminal BRT Santa Maria, a alta rotatividade de passageiros, a variedade de linhas (paradoras, expressas, conexões e saídas especiais por horário) e a instabilidade de sinal de internet móvel dentro das plataformas dificultam a consulta rápida. Dependências de planilhas pesadas, anotações dispersas ou memória geram atrasos no atendimento e aumentam o risco de embarque incorreto.
 
 ## 💡 Solução
-Um aplicativo web leve, instalável direto no Android e **100% funcional sem internet**, que organiza a operação do terminal em uma grade visual intuitiva (Boxes 01 a 08 + Estações) com busca instantânea em tempo real. Quando conectado, o app também oferece suporte inteligente para dúvidas complexas de itinerário, rotas via Google Maps, bloco de notas operacional e atualização dinâmica dos dados direto pelo celular.
+Um aplicativo web leve, instalável direto no Android e **100% funcional sem internet**, que organiza a operação do terminal em uma grade visual intuitiva (Boxes 01 a 08 + Estações). Quando conectado, o app também oferece suporte inteligente para dúvidas complexas de itinerário, rotas via Google Maps, bloco de notas operacional e atualização dinâmica dos dados direto pelo celular.
 
 ---
 
