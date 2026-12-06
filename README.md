@@ -8,7 +8,7 @@
 No dia a dia do Terminal BRT Santa Maria, a alta rotatividade de passageiros, a variedade de linhas (paradoras, expressas, conexões e saídas especiais por horário) e a instabilidade de sinal de internet móvel dentro das plataformas dificultam a consulta rápida. Dependências de planilhas pesadas, anotações dispersas ou memória geram atrasos no atendimento e aumentam o risco de embarque incorreto.
 
 ## 💡 Solução
-Um aplicativo web leve, instalável direto no Android e **100% funcional sem internet**, que organiza a operação do terminal em uma grade visual intuitiva (Boxes 01 a 08 + Estações) com busca instantânea em tempo real. Quando conectado, o app também oferece suporte inteligente para dúvidas complexas de itinerário e permite atualização dinâmica dos dados direto pelo celular.
+Um aplicativo web leve, instalável direto no Android e **100% funcional sem internet**, que organiza a operação do terminal em uma grade visual intuitiva (Boxes 01 a 08 + Estações) com busca instantânea em tempo real. Quando conectado, o app também oferece suporte inteligente para dúvidas complexas de itinerário, rotas via Google Maps, bloco de notas operacional e atualização dinâmica dos dados direto pelo celular.
 
 ---
 
@@ -23,14 +23,16 @@ Um aplicativo web leve, instalável direto no Android e **100% funcional sem int
 2. **Escolha de Consulta:**
    * **Por Box ou Estação:** Toca diretamente no card desejado na grade 3x3 (Boxes 01 a 08 ou na aba dedicada de Estações do corredor).
    * **Por Busca Rápida:** Digita o número da linha, bairro, estação intermediária ou ponto de interesse (ex.: "hospital", "Rodoviária", "Park Way") na barra de pesquisa.
-3. **Visualização do Resultado:** O sistema exibe o card da linha com o número, destino, box correspondente e a etiqueta (badge) de frequência ou janela de horário.
-4. **Consulta Assistida ou Atualização (Opcional):** Caso precise de cruzamento de rotas, aciona a IA; caso haja mudança operacional no terminal, edita ou cadastra novas linhas diretamente pelo celular.
+3. **Visualização do Resultado:** O sistema exibe o card da linha com o número, destino, box correspondente, etiqueta de frequência e botão direto para visualizar a rota no Google Maps.
+4. **Anotações e Atualizações Operacionais:** Utiliza o Bloco de Notas offline (com lixeira) para recados de turno, aciona a IA para cruzamento de rotas ou edita linhas diretamente pelo celular.
 
 ---
 
 ## ⚙️ Funcionalidades Detalhadas
-* **Navegação em Grade 3x3:** Acesso rápido aos **Boxes 01 a 08** e à aba **Estações** (contemplando a duplicidade operacional das linhas do corredor BRT: `2302` paradora nas estações Santos Dumont, Park Way, Periquito, Catetinho, Terminal Asa Sul e Eixo Sul; `2301` expressa; `2303` W3 Sul com parada na Estação Park Way; além das linhas de referência do Gama `2202` e `2205`).
+* **Navegação em Grade 3x3:** Acesso rápido aos **Boxes 01 a 08** (incluindo o **W3 Expresso** a partir das 15h no Box 06 junto às linhas de Taguatinga) e à aba **Estações** (contemplando a duplicidade operacional das linhas do corredor BRT: `2302` paradora nas estações Santos Dumont, Park Way, Periquito, Catetinho, Terminal Asa Sul e Eixo Sul; `2301` expressa; `2303` W3 Sul com parada na Estação Park Way; além das linhas de referência do Gama `2202` e `2205`).
 * **Frequência e Horários:** Exibição clara dos intervalos e janelas de operação pré-carregados (`0.255` a cada 15 min, `2302` a cada 6 min, `2301` e `251.6` a partir das 15h e saídas especiais `2303`, `2306`, `2308`, `2309` e `2310` a partir das 16h).
+* **Integração com Google Maps:** Botão "Ver no Mapa" via Deep Links universais para abrir rotas de transporte público diretamente no aplicativo de mapas, sem custo de API.
+* **Bloco de Notas Offline com Lixeira:** Área de anotações rápidas salva no `localStorage` com suporte a exclusão segura (Lixeira com opções de restaurar ou apagar definitivamente).
 * **Guia Rápido de Hospitais na Busca:** Ao pesquisar por "hospital", exibe um card de resumo orientando sobre o HRSM (`3213`, `3315`, `3314`) e o Plano Piloto (`2302` Hospital de Base e `2303` W3 Sul/clínicas).
 * **Gestão Dinâmica (`localStorage`):** Formulário integrado para cadastrar, editar ou atualizar linhas, boxes e frequências diretamente no dispositivo.
 * **100% Offline e Instalável (PWA):** Armazenamento local em cache via *Service Worker* (`sw.js`) e configuração de instalação nativa no Android via `manifest.json`.
@@ -48,12 +50,12 @@ O aplicativo conta com uma camada opcional de IA integrada via **Google Gemini A
 ## 🛠️ Tecnologias & Estrutura do Projeto
 * **Frontend:** HTML5 Semântico, CSS3 (*mobile-first*, paleta de alto contraste em amarelo, azul, preto e branco) e JavaScript (ES6+).
 * **Persistência & Offline:** `localStorage`, `manifest.json` e Service Worker (`sw.js`).
-* **IA:** Google Gemini API (`gemini-2.5-flash`).
+* **IA & Mapas:** Google Gemini API (`gemini-2.5-flash`) e Google Maps Universal URLs.
 
     brt-santa-maria/
-    ├── index.html      # Interface principal, grade 3x3 e modais de cadastro/configuração
+    ├── index.html      # Interface principal, grade 3x3, bloco de notas e modais
     ├── style.css       # Estilização responsiva, cards e badges de frequência
-    ├── app.js          # Base de dados inicial, busca offline, CRUD e integração Gemini
+    ├── app.js          # Base de dados inicial, busca offline, notas, CRUD e Gemini
     ├── manifest.json   # Metadados do PWA para instalação nativa no Android
     ├── sw.js           # Service Worker para cache e funcionamento 100% offline
     └── icon-512.png    # Ícone oficial do aplicativo (512x512px)
@@ -61,19 +63,16 @@ O aplicativo conta com uma camada opcional de IA integrada via **Google Gemini A
 ---
 
 ## 🚀 Como Instalar e Usar
+
+### No Celular (via GitHub Pages)
 1. Acesse o link publicado via **GitHub Pages** no navegador Google Chrome (Android).
 2. Aguarde o carregamento inicial para que o *Service Worker* salve os arquivos em cache.
 3. No menu do navegador (três pontinhos), toque em **Instalar aplicativo** ou **Adicionar à tela inicial**.
 4. *(Opcional)* Na aba de configurações do app, cole sua chave gratuita do Google AI Studio para ativar o botão de consulta com IA.
 
----
-
-## 🗺️ MVP & Roadmap
-* **MVP (v1.0):** Grade 3x3 (Boxes 01 a 08 + Estações), busca instantânea offline, pré-cadastro das linhas e frequências principais, guia rápido de hospitais, edição local (`localStorage`), instalação PWA no Android e assistente opcional com Gemini.
-* **Próximos Passos (v2.0):**
-  * Exportação e importação da base de dados em `.json` para compartilhar atualizações entre colegas do terminal.
-  * Botão de compartilhamento rápido de itinerário para WhatsApp.
-  * Filtro rápido por turno de operação (Manhã, Tarde, Pico e Madrugada).
+### Execução Local
+A aplicação ficará disponível em:
+`http://127.0.0.1:8765/`
 
 ---
 
@@ -81,5 +80,10 @@ O aplicativo conta com uma camada opcional de IA integrada via **Google Gemini A
 Em desenvolvimento
 
 O projeto encontra-se em fase de construção e validação do MVP.
+
+---
+
+## 👤 Autor
+Desenvolvido por **Gustavo Miranda**.
 
 
