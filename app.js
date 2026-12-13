@@ -911,8 +911,70 @@
      e nunca no backup).
      ========================================================= */
   var CHAVE_IA = 'brt_gemini_key';
-  var MODELO_IA = 'gemini-2.5-flash';
-  var URL_IA = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODELO_IA + ':generateContent';
+  /* Modelo principal: gemini-flash-latest. Só se ele responder 404 nesta conta, tenta os próximos antes de mostrar erro. */
+  var MODELOS_IA = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  var modeloIAOk = null;   // último modelo que respondeu (nas próximas perguntas começa por ele)
+
+  /* A chave NÃO vai na URL: segue no cabeçalho X-goog-api-key */
+  function urlIA(modelo) {
+    return 'https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent';
+  }
+
+  /* Remove a chave de qualquer texto de diagnóstico (a URL da chamada leva ?key=...) */
+  function semChave(txt, chave) {
+    var t = String(txt == null ? '' : txt);
+    if (chave) t = t.split(chave).join('***');
+    return t.replace(/key=[^&\s"']+/g, 'key=***');
+  }
+
+  /* Resumo técnico de uma falha (rede, bloqueio, tempo esgotado ou erro inesperado no app) */
+  function descreverErroRede(err, chave) {
+    var nome = (err && err.name) || 'Erro';
+    var msg = semChave((err && err.message) || err || '', chave).slice(0, 120);
+    var tipo = nome === 'AbortError'
+      ? 'tempo esgotado ou cancelado'
+      : (/failed to fetch|load failed|networkerror|network request failed|refused|blocked/i.test(msg)
+          ? 'falha de rede ou bloqueio (internet, CORS, extensão ou rede do aparelho)'
+          : 'erro inesperado no app');
+    return tipo + ' [' + nome + ': ' + msg + ']';
+  }
+
+  /* Chama o Gemini. base = { systemInstruction, contents, generationConfig }.
+     thinkingConfig só vai para o gemini-2.5 (nos outros modelos ele é omitido para a API não recusar). */
+  function chamarGemini(chave, base, signal) {
+    var ordem = modeloIAOk
+      ? [modeloIAOk].concat(MODELOS_IA.filter(function (m) { return m !== modeloIAOk; }))
+      : MODELOS_IA.slice();
+
+    function tentar(i) {
+      var modelo = ordem[i];
+      var gc = {};
+      Object.keys(base.generationConfig).forEach(function (k) { gc[k] = base.generationConfig[k]; });
+      if (/^gemini-2\.5/.test(modelo)) {
+        gc.thinkingConfig = { thinkingBudget: 0 };
+      } else {
+        gc.maxOutputTokens = 1500;   // o alias "latest" pode "pensar" antes de responder; sem margem a resposta viria vazia
+      }
+      return fetch(urlIA(modelo), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-goog-api-key': chave.trim()
+        },
+        signal: signal,
+        body: JSON.stringify({ systemInstruction: base.systemInstruction, contents: base.contents, generationConfig: gc })
+      }).then(function (resp) {
+        return resp.json().catch(function () { return null; }).then(function (corpo) {
+          if (resp.ok) modeloIAOk = modelo;
+          else console.warn('[Gemini] HTTP ' + resp.status + ' no modelo ' + modelo + ': ' +
+            semChave((corpo && corpo.error && corpo.error.message) || 'sem detalhe', chave));
+          if (resp.status === 404 && i + 1 < ordem.length) return tentar(i + 1);   // modelo indisponível: tenta o próximo
+          return { ok: resp.ok, status: resp.status, corpo: corpo, modelo: modelo };
+        });
+      });
+    }
+    return tentar(0);
+  }
 
   var PROMPT_SISTEMA =
     'Você é o assistente operacional do Terminal BRT Santa Maria (DF). ' +
@@ -939,8 +1001,13 @@
 
   var ctrlIA = null;
 
+  /* Chave colada no celular costuma vir com espaço, quebra de linha ou aspas: tudo isso é removido */
+  function limparChave(v) {
+    return String(v || '').trim().replace(/^["'“”‘’<]+|["'“”‘’>]+$/g, '').replace(/[^\x21-\x7E]/g, '');
+  }
+
   function lerChaveIA() {
-    try { return (localStorage.getItem(CHAVE_IA) || '').trim(); } catch (e) { return ''; }
+    try { return limparChave(localStorage.getItem(CHAVE_IA)); } catch (e) { return ''; }
   }
 
   /* Contexto obrigatório: boxes e linhas atualmente salvos */
@@ -1036,14 +1103,25 @@
     }
   }
 
+  function detalheErroIA(corpo) {
+    try {
+      var m = corpo && corpo.error && corpo.error.message;
+      return m ? ' Detalhe: ' + String(m).slice(0, 140) : '';
+    } catch (e) { return ''; }
+  }
+
   function mensagemErroHttp(status, corpo) {
+    var det = detalheErroIA(corpo);
+    if (status === 404) {
+      return 'A IA não encontrou o modelo para esta chave (código 404). Já tentei: ' + MODELOS_IA.join(', ') + '. Confira a chave em Gerenciar ou tente mais tarde. A busca offline continua disponível.' + det;
+    }
     if (status === 400 || status === 401 || status === 403) {
-      return 'A IA recusou a chave (código ' + status + '). Confira a chave em Gerenciar. A busca offline continua disponível.';
+      return 'A IA recusou a chave (código ' + status + '). Confira a chave em Gerenciar. A busca offline continua disponível.' + det;
     }
     if (status === 429) {
       return 'Limite gratuito da IA atingido por agora. Tente de novo em instantes. A busca offline continua disponível.';
     }
-    return 'A IA está indisponível no momento (código ' + status + '). Apenas a busca offline está disponível.';
+    return 'A IA está indisponível no momento (código ' + status + '). Apenas a busca offline está disponível.' + det;
   }
 
   function perguntarIA() {
@@ -1074,24 +1152,14 @@
     var tempo = setTimeout(function () { estourou = true; ctrl.abort(); }, 25000);
     mostrarCardIA('carregando', '', { pergunta: pergunta });
 
-    fetch(URL_IA, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROMPT_SISTEMA }] },
-        contents: [{
-          role: 'user',
-          parts: [{ text: 'DADOS DO TERMINAL (JSON):\n' + contextoIA() + '\n\nPERGUNTA:\n' + pergunta }]
-        }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500, thinkingConfig: { thinkingBudget: 0 } }
-      })
-    })
-      .then(function (resp) {
-        return resp.json().catch(function () { return null; }).then(function (corpo) {
-          return { ok: resp.ok, status: resp.status, corpo: corpo };
-        });
-      })
+    chamarGemini(chave, {
+      systemInstruction: { parts: [{ text: PROMPT_SISTEMA }] },
+      contents: [{
+        role: 'user',
+        parts: [{ text: 'DADOS DO TERMINAL (JSON):\n' + contextoIA() + '\n\nPERGUNTA:\n' + pergunta }]
+      }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+    }, ctrl.signal)
       .then(function (r) {
         if (ctrlIA !== ctrl) return;
         if (!r.ok) { mostrarCardIA('erro', mensagemErroHttp(r.status, r.corpo), { pergunta: pergunta }); return; }
@@ -1102,11 +1170,14 @@
         }
         mostrarCardIA('resposta', texto, { pergunta: pergunta });
       })
-      .catch(function () {
+      .catch(function (err) {
         if (ctrlIA !== ctrl) return;   // cancelada por nova pergunta ou fechada
-        mostrarCardIA('aviso', estourou
+        var det = descreverErroRede(err, chave);
+        console.error('[Gemini] falha: ' + det);
+        mostrarCardIA('aviso', (estourou
           ? 'A IA demorou demais para responder. Apenas a busca offline está disponível no momento.'
-          : 'Não consegui falar com a IA agora (sem internet ou conexão bloqueada). Apenas a busca offline está disponível.',
+          : 'Não consegui falar com a IA agora (sem internet ou conexão bloqueada). Apenas a busca offline está disponível.') +
+          ' Detalhe técnico: ' + det,
           { pergunta: pergunta });
       })
       .then(function () {
@@ -1124,9 +1195,8 @@
   }
 
   function salvarChaveIA() {
-    var v = $('campo-chave-ia').value.trim();
+    var v = limparChave($('campo-chave-ia').value);
     if (!v) { mostrarToast('Cole a chave da API primeiro.', true); $('campo-chave-ia').focus(); return; }
-    if (/\s/.test(v)) { mostrarToast('A chave não pode ter espaços.', true); return; }
     try {
       localStorage.setItem(CHAVE_IA, v);
     } catch (e) {
@@ -1715,21 +1785,11 @@
     var tempo = setTimeout(function () { estourou = true; ctrl.abort(); }, 25000);
     var tirarDigitando = function () { chatMsgs = chatMsgs.filter(function (m) { return m !== digitando; }); };
 
-    fetch(URL_IA, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      signal: ctrl.signal,
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROMPT_CHAT + '\n\nDADOS DO TERMINAL (JSON):\n' + contextoIA() }] },
-        contents: historicoParaApi(),
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500, thinkingConfig: { thinkingBudget: 0 } }
-      })
-    })
-      .then(function (resp) {
-        return resp.json().catch(function () { return null; }).then(function (corpo) {
-          return { ok: resp.ok, status: resp.status, corpo: corpo };
-        });
-      })
+    chamarGemini(chave, {
+      systemInstruction: { parts: [{ text: PROMPT_CHAT + '\n\nDADOS DO TERMINAL (JSON):\n' + contextoIA() }] },
+      contents: historicoParaApi(),
+      generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+    }, ctrl.signal)
       .then(function (r) {
         if (ctrlChat !== ctrl) return;
         tirarDigitando();
@@ -1742,14 +1802,17 @@
         chatMsgs.push({ papel: 'assistant', texto: texto, quando: Date.now() });
         salvarChat();
       })
-      .catch(function () {
+      .catch(function (err) {
         if (ctrlChat !== ctrl) return;   // conversa limpa durante a consulta
         tirarDigitando();
+        var det = descreverErroRede(err, chave);
+        console.error('[Gemini] falha: ' + det);
         chatMsgs.push({
           papel: 'aviso',
-          texto: estourou
+          texto: (estourou
             ? 'A IA demorou demais para responder. O chat precisa de internet; os demais recursos continuam offline.'
-            : 'Não consegui falar com a IA agora (sem internet ou conexão bloqueada). Os demais recursos continuam funcionando offline.',
+            : 'Não consegui falar com a IA agora (sem internet ou conexão bloqueada). Os demais recursos continuam funcionando offline.') +
+            ' Detalhe técnico: ' + det,
           quando: 0
         });
       })
