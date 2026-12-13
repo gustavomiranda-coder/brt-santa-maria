@@ -1,6 +1,6 @@
 /* Service Worker: cache offline com atualização em segundo plano.
    Ao alterar qualquer arquivo do app, aumente o número da versão abaixo. */
-const VERSAO = 'brt-consulta-v18';
+const VERSAO = 'brt-consulta-v19';
 
 const ARQUIVOS = [
   './',
