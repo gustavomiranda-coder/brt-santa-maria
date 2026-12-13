@@ -1,6 +1,6 @@
 (function () {
   'use strict';
- 
+
   /* =========================================================
      Armazenamento (localStorage)
      ========================================================= */
@@ -8,19 +8,19 @@
   var TOTAL_BOXES = 8;     // Box 01 a Box 08
   var CAT_ESTACOES = 9;    // Categoria "Estações" (não é Box físico): a mesma linha pode ter um registro no Box e outro aqui
   var MAX_CATEGORIA = 9;   // valores válidos do campo box: 1 a 8 (Boxes) e 9 (Estações)
- 
+
   /* Nomes exibidos junto ao número do Box */
   var NOMES_BOX = { 6: 'Taguatinga' };
- 
+
   /* Texto do aviso antigo de estações desativadas. Usado só para limpar dados já salvos no aparelho. */
   var AVISO_ESTACOES_ANTIGO = 'Atenção: Estações Santos Dumont e Periquito estão desativadas (off) no momento.';
- 
+
   /* Base inicial real. Formato: [box, linha, destino, palavras-chave, observação (opcional), local no Maps (opcional)] */
   var BASE_INICIAL = [
     // Box 01 - Tronco Expressas e Paradoras (Plano Piloto)
     [1, '2301 (TR25)', 'Terminal BRT Santa Maria para Rodoviária do Plano Piloto (Expressa direta, sem paradas intermediárias)', 'tr25, rodoviaria, plano piloto, expressa, eixo, direta, sem paradas', 'Direta: não para nas estações intermediárias (Park Way, Catetinho ou Eixo Sul).'],
     [1, '2302 (TR26)', 'Terminal BRT Santa Maria para Rodoviária do Plano Piloto (Paradora: Estação Santos Dumont, Estação Park Way, Estação Periquito, Estação Catetinho, Terminal Asa Sul e Eixo Sul)', 'tr26, rodoviaria, plano piloto, paradora, eixo sul, estacao santos dumont, estacao park way, estacao periquito, estacao catetinho, terminal asa sul, metro, hospital, hospital de base, hbdf', 'Opera no eixo entre Santa Maria e Plano Piloto, com parada que atende as imediações do Hospital de Base'],
- 
+
     // Estações (categoria do corredor BRT Sul). Duplicidade proposital: a mesma linha também está no Box de embarque.
     [9, '2302 (TR26)', 'Corredor BRT Sul: paradora 2302 (segue pelo Terminal Asa Sul e Eixo Sul até a Rodoviária do Plano Piloto)', 'estacoes, estacao, corredor, estacao santos dumont, estacao park way, estacao periquito, estacao catetinho, terminal asa sul, eixo sul, paradora', '• Estação Santos Dumont\n• Estação Park Way\n• Estação Periquito\n• Estação Catetinho\n• Terminal Asa Sul\n• Paradas do Eixo Sul'],
     [9, '2301 (TR25)', 'Corredor BRT Sul: expressa 2301 (direta até a Rodoviária do Plano Piloto)', 'estacoes, estacao, corredor, expressa, direta, tr25', 'Linha Expressa: não para nas estações intermediárias.'],
@@ -28,19 +28,19 @@
     // Referência / Integração Gama (ficam na categoria Estações; sem Box neste terminal)
     [9, '2202', 'Terminal BRT Gama para Rodoviária do Plano Piloto (Linha Troncal Gama)', 'gama, rodoviaria, 2202, brt gama, referencia, integracao', 'Referência / Integração Gama: linha com origem no Terminal BRT Gama.'],
     [9, '2205', 'Terminal BRT Gama para Plano Piloto (Opera a partir das 15h)', 'gama, 15h, tarde, 2205, brt gama, referencia, integracao', 'Referência / Integração Gama: opera a partir das 15h.'],
- 
+
     // Box 02 - W3 Sul e W3 Norte
     [2, '2303', 'Terminal BRT Santa Maria para W3 Sul (com parada na Estação Park Way)', 'w3 sul, w3, sul, estacao park way, park way, hospital, clinicas, scs', 'Liga o Terminal BRT Santa Maria à W3 Sul / SCS, atendendo áreas próximas a clínicas e hospitais ao longo do eixo'],
     [2, '2306', 'Terminal BRT Santa Maria para W3 Norte (Semi-Expressa)', 'w3 norte, w3, norte, semi-expressa'],
     [2, '2308', 'Terminal BRT Santa Maria para W3 Norte', 'w3 norte, w3, norte'],
- 
+
     // Box 03 - Circulares Santa Maria (Quadras 100/200 e Centro)
     [3, '3302', 'Terminal Santa Maria Sul (Av. Alagados 100/200) para Terminal BRT Santa Maria', 'santa maria sul, av alagados, 100, 200, circular'],
     [3, '3311 / 3312', 'Garagem Pioneira / Av. Alagados para BRT Santa Maria', 'garagem pioneira, av alagados, pioneira, circular'],
     [3, '3314', 'BRT Santa Maria para Av. Alagados (QR 100) / Porto Rico / Av. Santa Maria', 'av alagados, qr 100, porto rico, av santa maria, hospital, hrsm, hospital regional', 'Também atende a região do Hospital Regional de Santa Maria (HRSM)'],
     [3, '3316', 'Circular Av. Alagados (QDs 100/200) para BRT Santa Maria', 'circular, av alagados, 100, 200'],
     [3, '3320', 'Av. Alagados (QDs 208 a 218) para BRT Santa Maria', 'av alagados, 208, 218, circular'],
- 
+
     // Box 04 - Conexão Gama
     [4, '020.2', 'Terminal Santa Maria (Santos Dumont / Av. Santa Maria) para Gama Leste/Oeste/Sul', 'santos dumont, av santa maria, gama leste, gama oeste, gama sul'],
     [4, '251.6', 'BRT Santa Maria para Santos Dumont / Av. Alagados para Rodoviária do Gama', 'santos dumont, av alagados, rodoviaria do gama, gama'],
@@ -50,7 +50,7 @@
     [4, '271.3', 'BRT Santa Maria para Expansão / Porto Rico para Rodoviária do Gama', 'expansao, porto rico, rodoviaria do gama, gama'],
     [4, '3322', 'BRT Santa Maria para Total Ville para Polo JK / DF-290 para Rodoviária do Gama', 'total ville, polo jk, df-290, rodoviaria do gama'],
     [4, '3213', 'BRT Gama / Santa Maria Sul / HRSM (circular via Vila DVO) para BRT Gama', 'hospital, hrsm, hospital regional, vila dvo, gama, circular, santa maria sul, brt gama', 'Faz trajeto circular ligando o BRT Gama, Santa Maria Sul e o HRSM, passando pela Vila DVO e retornando ao BRT'],
- 
+
     // Box 05 - Transversais / Interbairros
     [5, '255.2', 'Santa Maria (Av. Alagados) para Águas Claras (via Areal)', 'aguas claras, areal, av alagados'],
     [5, '260.3', 'Santa Maria para Taguacenter / P Norte / Terminal QNR (Ceilândia)', 'taguacenter, p norte, terminal qnr, ceilandia'],
@@ -59,17 +59,17 @@
     [5, '2309', 'Terminal BRT Santa Maria para SIA / Cruzeiro / Sudoeste', 'sia, cruzeiro, sudoeste'],
     [5, '2310', 'Terminal BRT Santa Maria para SIA / SAAN', 'sia, saan'],
     [5, '2311', 'Terminal BRT Santa Maria para Park Way / Park Shopping', 'park way, park shopping'],
- 
+
     // Box 06 - Taguatinga e W3 Expresso
     [6, '0.255', 'Terminal BRT Santa Maria para Taguatinga (Samdu / Comercial)', 'taguatinga, samdu, comercial'],
     [6, 'W3 Expresso', 'Terminal BRT Santa Maria para o Plano Piloto (W3 Expresso)', 'w3, expresso, w3 expresso, plano piloto, 15h, a partir das 15h', 'A partir das 15h'],
- 
+
     // Box 07 - Circulares Santa Maria (Quadras 300/400, Porto Rico e Expansão)
     [7, '3301', 'Terminal Santa Maria Sul para Porto Rico / Av. Santa Maria para BRT Santa Maria', 'santa maria sul, porto rico, av santa maria'],
     [7, '3310', 'Garagem Pioneira / Porto Rico / Av. Santa Maria (QDs 300/400) para BRT Santa Maria', 'garagem pioneira, porto rico, av santa maria, 300, 400'],
     [7, '3313', 'Garagem Pioneira / DVO / Expansão para BRT Santa Maria', 'garagem pioneira, dvo, expansao'],
     [7, '3318', 'BRT Santa Maria para Expansão / Centro Olímpico', 'expansao, centro olimpico'],
- 
+
     // Box 08 - Polo JK, DF-290, Total Ville e Condomínios
     [8, '3300', 'BRT Santa Maria para BR-040 / Polo JK', 'br-040, polo jk'],
     [8, '3303', 'BRT Santa Maria para Vila DVO para Av. Santa Maria', 'vila dvo, av santa maria'],
@@ -83,15 +83,15 @@
     [8, '3317', 'Garagem Pioneira / Av. Alagados / Porto Seco / DF-290 para BRT Santa Maria', 'garagem pioneira, av alagados, porto seco, df-290'],
     [8, '3321', 'Garagem Pioneira / DF-290 / Polo JK para BRT Santa Maria', 'garagem pioneira, df-290, polo jk']
   ];
- 
+
   /* Versão antiga da linha 3305, usada só para a migração dos dados já salvos */
   var DESTINO_3305_ANTIGO = 'BRT Santa Maria para Polo JK / DF-290 (Balão do Novo Gama)';
   var DESTINO_3305_NOVO = 'BRT Santa Maria / Polo JK / DF-290 / Ultrabox (Balão do Novo Gama)';
   var PALAVRAS_3305_NOVAS = 'polo jk, df-290, ultrabox, supermercado, balao do novo gama, novo gama';
- 
+
   /* Marca que o enriquecimento das linhas de hospitais já foi aplicado neste aparelho */
   var FLAG_HOSPITAIS = 'brt_migr_hospitais_v1';
- 
+
   /* =========================================================
      Guias Rápidos: card de resumo exibido no topo dos resultados
      quando a busca contém algum dos gatilhos (sem acento/maiúscula).
@@ -112,9 +112,9 @@
       ]
     }
   ];
- 
+
   function numeroBase(numero) { return String(numero).split(' ')[0]; }
- 
+
   /* Junta palavras-chave sem repetir (ignora acento e maiúscula) */
   function mesclarPalavras(atual, novas) {
     var lista = String(atual || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -129,11 +129,11 @@
     });
     return lista.join(', ');
   }
- 
+
   function semAcento(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
- 
+
   /* Migração única: aplica observações/palavras-chave das linhas que têm observação
      na base inicial (hospitais) e cadastra a 3213 se ainda não existir.
      Observação que você já escreveu é preservada. */
@@ -155,7 +155,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração das estações desativadas (2301 e 2302): só altera o que ainda estiver como no original;
      textos que você já editou são preservados. */
   var FLAG_ESTACOES = 'brt_migr_estacoes_v1';
@@ -166,7 +166,7 @@
       obs: 'Opera no eixo entre Santa Maria e Plano Piloto, com parada que atende as imediações do Hospital de Base'
     }
   };
- 
+
   function migrarEstacoes(d) {
     var mudou = false;
     BASE_INICIAL.forEach(function (r) {
@@ -185,7 +185,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração da categoria Estações: acrescenta os registros em Estações que ainda não existem
      (uma única vez). Não mexe nos registros dos Boxes. */
   var FLAG_CAT_ESTACOES = 'brt_migr_cat_estacoes_v1';
@@ -203,7 +203,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração das regras operacionais (2303 com Park Way, 2307 até a Rodoviária, Estações 2303/2202/2205).
      Só altera o destino se ainda estiver como no original; as palavras-chave são acrescentadas. */
   var FLAG_OPERACIONAL = 'brt_migr_operacional_v3';
@@ -211,7 +211,7 @@
     '2303': { box: 2, destino: 'Terminal BRT Santa Maria para W3 Sul' },
     '2307': { box: 5, destino: 'Terminal BRT Santa Maria para SIG (Setor de Indústrias Gráficas)' }
   };
- 
+
   function migrarLinhasOperacionais(d) {
     var mudou = false;
     BASE_INICIAL.forEach(function (r) {
@@ -227,7 +227,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração: remove avisos e marcações de ATIVA / DESATIVADA / OFF das estações.
      Só substitui textos que ainda estão idênticos ao que o app tinha; o que você editou é mantido
      (apenas o aviso antigo e as palavras de status são retirados). */
@@ -252,13 +252,13 @@
       obs: '✅ Estação Park Way (ATIVA)\nEmbarque no terminal: Box 02 (W3 Sul)'
     }
   };
- 
+
   function limparStatus(palavras) {
     var status = ['ativa', 'desativada', 'off', 'estacao desativada'];
     return String(palavras || '').split(',').map(function (p) { return p.trim(); })
       .filter(function (p) { return p && status.indexOf(semAcento(p)) === -1; }).join(', ');
   }
- 
+
   function migrarSemStatus(d) {
     var mudou = false;
     BASE_INICIAL.forEach(function (r) {
@@ -281,7 +281,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração: acrescenta o W3 Expresso (Box 06) aos dados já salvos, uma única vez.
      Se você apagar ou editar essa linha depois, ela não é recriada nem alterada. */
   var FLAG_W3_EXPRESSO = 'brt_migr_w3_expresso_v1';
@@ -297,7 +297,7 @@
     });
     return mudou;
   }
- 
+
   /* Migração: aplica o "Local no Mapa" definido na base inicial às linhas salvas que ainda não têm um. */
   var FLAG_MAPA = 'brt_migr_mapa_v1';
   function migrarMapa(d) {
@@ -310,7 +310,7 @@
     });
     return mudou;
   }
- 
+
   function dadosIniciais() {
     return {
       linhas: BASE_INICIAL.map(function (r) {
@@ -318,11 +318,11 @@
       })
     };
   }
- 
+
   function novoId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
- 
+
   function carregar() {
     try {
       var bruto = localStorage.getItem(CHAVE);
@@ -391,7 +391,7 @@
     salvarDados(inicial);
     return inicial;
   }
- 
+
   function salvarDados(d) {
     try {
       localStorage.setItem(CHAVE, JSON.stringify(d));
@@ -401,17 +401,17 @@
       return false;
     }
   }
- 
+
   /* Valida e normaliza dados (ao carregar e ao importar).
      Retorna null se o formato for inválido. Linhas com Box fora de 1 a 8
      ou sem número/destino são descartadas e contadas em "descartadas". */
   function normalizarDados(obj) {
     var listaBruta = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.linhas) ? obj.linhas : null);
     if (!listaBruta) return null;
- 
+
     var linhas = [];
     var usados = {};
- 
+
     for (var i = 0; i < listaBruta.length; i++) {
       var it = listaBruta[i];
       if (!it || typeof it !== 'object') continue;
@@ -432,22 +432,22 @@
         mapa: String(it.mapa == null ? '' : it.mapa).trim().slice(0, 80)
       });
     }
- 
+
     return { linhas: linhas, descartadas: listaBruta.length - linhas.length };
   }
- 
+
   /* =========================================================
      Estado
      ========================================================= */
   var dados = carregar();
   var boxSelecionado = null;   // número do Box (1 a 8) filtrado ou null
   var termoBusca = '';
- 
+
   /* =========================================================
      Utilidades
      ========================================================= */
   function $(id) { return document.getElementById(id); }
- 
+
   function normalizar(texto) {
     return String(texto || '')
       .toLowerCase()
@@ -455,31 +455,31 @@
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
   }
- 
+
   function doisDigitos(n) { return n < 10 ? '0' + n : String(n); }
- 
+
   /* "01" a "08" para Boxes; "Estações" para a categoria */
   function codigoBox(n) { return n === CAT_ESTACOES ? 'Estações' : doisDigitos(n); }
- 
+
   /* "Box 06 – Taguatinga" (o nome só aparece nos Boxes que têm nome) */
   function rotuloBox(n) {
     if (n === CAT_ESTACOES) return 'Estações';
     return 'Box ' + doisDigitos(n) + (NOMES_BOX[n] ? ' – ' + NOMES_BOX[n] : '');
   }
- 
+
   function ordenar(lista) {
     return lista.slice().sort(function (a, b) {
       return a.numero.localeCompare(b.numero, 'pt-BR', { numeric: true, sensitivity: 'base' }) || (a.box - b.box);
     });
   }
- 
+
   function criar(tag, classe, texto) {
     var el = document.createElement(tag);
     if (classe) el.className = classe;
     if (texto != null) el.textContent = texto;
     return el;
   }
- 
+
   /* Observação em várias linhas (uma por linha) */
   function criarObs(classe, texto) {
     var caixa = criar('div', classe);
@@ -490,7 +490,7 @@
     });
     return caixa;
   }
- 
+
   var timerToast = null;
   function mostrarToast(msg, erro) {
     var t = $('toast');
@@ -500,7 +500,7 @@
     clearTimeout(timerToast);
     timerToast = setTimeout(function () { t.hidden = true; }, 2600);
   }
- 
+
   /* =========================================================
      TELA 1: Consulta
      ========================================================= */
@@ -516,13 +516,13 @@
       return true;
     }));
   }
- 
+
   function renderGradeBoxes() {
     var grade = $('grade-boxes');
     grade.textContent = '';
     var contagem = {};
     dados.linhas.forEach(function (l) { contagem[l.box] = (contagem[l.box] || 0) + 1; });
- 
+
     for (var n = 1; n <= MAX_CATEGORIA; n++) {
       (function (num) {
         var qtd = contagem[num] || 0;
@@ -542,14 +542,14 @@
       })(n);
     }
   }
- 
+
   /* =========================================================
      Google Maps por link universal (sem chave de API).
      Abre direções em transporte público até o destino final da linha, ou até o
      "Local no Mapa" cadastrado. O restante do app continua 100% offline.
      ========================================================= */
   var URL_MAPS = 'https://www.google.com/maps/dir/?api=1&destination=';
- 
+
   function destinoParaMapa(l) {
     if (l.mapa) return l.mapa;
     var t = String(l.destino || '');
@@ -564,11 +564,11 @@
     if (/^BRT\s/i.test(t)) t = 'Terminal ' + t;                   // "BRT Santa Maria" -> "Terminal BRT Santa Maria"
     return t || String(l.destino || '').trim();
   }
- 
+
   function urlMaps(l) {
     return URL_MAPS + encodeURIComponent(destinoParaMapa(l) + ' DF').replace(/%20/g, '+') + '&travelmode=transit';
   }
- 
+
   function criarBotaoMaps(l) {
     var alvo = destinoParaMapa(l);
     var a = criar('a', 'btn-maps', 'Ver no Mapa');
@@ -585,7 +585,7 @@
     });
     return a;
   }
- 
+
   function encontrarGuias() {
     var q = normalizar(termoBusca);
     if (!q) return [];
@@ -593,7 +593,7 @@
       return g.gatilhos.some(function (t) { return q.indexOf(t) !== -1; });
     });
   }
- 
+
   function criarCardGuia(g) {
     var card = criar('article', 'guia');
     card.appendChild(criar('h3', 'guia-titulo', g.titulo));
@@ -612,16 +612,16 @@
     card.appendChild(ul);
     return card;
   }
- 
+
   function renderResultados() {
     var lista = filtrarLinhas();
     var area = $('resultados');
     area.textContent = '';
- 
+
     encontrarGuias().forEach(function (g) { area.appendChild(criarCardGuia(g)); });
- 
+
     $('contador-resultados').textContent = lista.length === 1 ? '1 linha' : lista.length + ' linhas';
- 
+
     if (!lista.length) {
       var msg = dados.linhas.length
         ? 'Nenhuma linha encontrada.'
@@ -629,31 +629,31 @@
       area.appendChild(criar('div', 'vazio-msg', msg));
       return;
     }
- 
+
     var frag = document.createDocumentFragment();
     lista.forEach(function (l) {
       var card = criar('article', 'card');
- 
+
       var ehEst = l.box === CAT_ESTACOES;
       var caixa = criar('div', 'card-box' + (ehEst ? ' estacoes' : ''));
       caixa.appendChild(criar('span', 'rot', ehEst ? 'Corredor' : 'Box'));
       caixa.appendChild(criar('span', 'num' + (ehEst ? ' txt' : ''), codigoBox(l.box)));
       if (NOMES_BOX[l.box]) caixa.appendChild(criar('span', 'nome', NOMES_BOX[l.box]));
- 
+
       var info = criar('div', 'card-info');
       info.appendChild(criar('div', 'card-linha' + (l.numero.length > 6 ? ' longa' : ''), l.numero));
       info.appendChild(criar('div', 'card-destino', l.destino));
       if (l.obs) info.appendChild(criarObs('card-obs', l.obs));
       if (l.palavras) info.appendChild(criar('div', 'card-palavras', l.palavras));
       info.appendChild(criarBotaoMaps(l));
- 
+
       card.appendChild(caixa);
       card.appendChild(info);
       frag.appendChild(card);
     });
     area.appendChild(frag);
   }
- 
+
   function renderFiltroAtivo() {
     var faixa = $('faixa-filtro');
     if (boxSelecionado !== null) {
@@ -664,13 +664,13 @@
     }
     $('btn-limpar-busca').hidden = termoBusca === '';
   }
- 
+
   function renderConsulta() {
     renderFiltroAtivo();
     renderGradeBoxes();
     renderResultados();
   }
- 
+
   /* =========================================================
      TELA 2: Gerenciamento
      ========================================================= */
@@ -687,7 +687,7 @@
     }
     sel.value = valorSelecionado ? String(valorSelecionado) : '';
   }
- 
+
   function limparFormulario() {
     $('campo-id').value = '';
     $('campo-numero').value = '';
@@ -700,7 +700,7 @@
     $('btn-salvar').textContent = 'Salvar linha';
     $('btn-cancelar').hidden = true;
   }
- 
+
   function editarLinha(id) {
     var l = dados.linhas.filter(function (x) { return x.id === id; })[0];
     if (!l) return;
@@ -717,7 +717,7 @@
     $('form-linha').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('campo-numero').focus();
   }
- 
+
   function excluirLinha(id) {
     var l = dados.linhas.filter(function (x) { return x.id === id; })[0];
     if (!l) return;
@@ -729,13 +729,13 @@
       mostrarToast('Linha excluída.');
     }
   }
- 
+
   function temEstacoes(l) {
     return dados.linhas.some(function (x) {
       return x.box === CAT_ESTACOES && numeroBase(x.numero) === numeroBase(l.numero);
     });
   }
- 
+
   /* Abre o formulário como NOVO registro na categoria Estações, copiando a linha.
      A linha original continua no seu Box. */
   function copiarParaEstacoes(id) {
@@ -754,31 +754,31 @@
     $('form-linha').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('campo-obs').focus();
   }
- 
+
   function renderListaCadastradas() {
     var lista = ordenar(dados.linhas);
     var area = $('lista-cadastradas');
     area.textContent = '';
     $('contador-cadastradas').textContent = 'Linhas cadastradas (' + lista.length + ')';
- 
+
     if (!lista.length) {
       area.appendChild(criar('div', 'vazio-msg', 'Nenhuma linha cadastrada ainda.'));
       return;
     }
- 
+
     var frag = document.createDocumentFragment();
     lista.forEach(function (l) {
       var item = criar('article', 'item-cad');
- 
+
       var topo = criar('div', 'item-cad-topo');
       topo.appendChild(criar('span', 'item-cad-num', l.numero));
       topo.appendChild(criar('span', 'item-cad-box' + (l.box === CAT_ESTACOES ? ' estacoes' : ''), rotuloBox(l.box)));
       item.appendChild(topo);
- 
+
       item.appendChild(criar('div', 'item-cad-destino', l.destino));
       if (l.obs) item.appendChild(criarObs('item-cad-obs', l.obs));
       if (l.palavras) item.appendChild(criar('div', 'item-cad-palavras', l.palavras));
- 
+
       var botoes = criar('div', 'linha-botoes');
       var bEd = criar('button', 'btn btn-secundario', 'Editar');
       bEd.type = 'button';
@@ -795,12 +795,12 @@
       }
       botoes.appendChild(bEx);
       item.appendChild(botoes);
- 
+
       frag.appendChild(item);
     });
     area.appendChild(frag);
   }
- 
+
   function aoEnviarFormulario(ev) {
     ev.preventDefault();
     var id = $('campo-id').value;
@@ -810,11 +810,11 @@
     var palavras = $('campo-palavras').value.trim();
     var obs = $('campo-obs').value.trim();
     var mapa = $('campo-mapa').value.trim();
- 
+
     if (!numero) { mostrarToast('Informe o número da linha.', true); $('campo-numero').focus(); return; }
     if (!destino) { mostrarToast('Informe o destino.', true); $('campo-destino').focus(); return; }
     if (!(box >= 1 && box <= MAX_CATEGORIA)) { mostrarToast('Escolha o Box ou Estações.', true); $('campo-box').focus(); return; }
- 
+
     if (id) {
       dados.linhas = dados.linhas.map(function (l) {
         return l.id === id ? { id: id, numero: numero, destino: destino, box: box, palavras: palavras, obs: obs, mapa: mapa } : l;
@@ -822,14 +822,14 @@
     } else {
       dados.linhas.push({ id: novoId(), numero: numero, destino: destino, box: box, palavras: palavras, obs: obs, mapa: mapa });
     }
- 
+
     if (salvarDados(dados)) {
       limparFormulario();
       renderTudo();
       mostrarToast(id ? 'Linha atualizada.' : 'Linha cadastrada.');
     }
   }
- 
+
   /* ---------- Exportar / Importar ---------- */
   function exportarJSON() {
     var conteudo = JSON.stringify({
@@ -838,13 +838,13 @@
       exportadoEm: new Date().toISOString(),
       linhas: dados.linhas
     }, null, 2);
- 
+
     var blob = new Blob([conteudo], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var hoje = new Date();
     var nome = 'brt-backup-' + hoje.getFullYear() + '-' +
       doisDigitos(hoje.getMonth() + 1) + '-' + doisDigitos(hoje.getDate()) + '.json';
- 
+
     var a = document.createElement('a');
     a.href = url;
     a.download = nome;
@@ -854,7 +854,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     mostrarToast('Backup exportado.');
   }
- 
+
   function importarJSON(arquivo) {
     if (!arquivo) return;
     var leitor = new FileReader();
@@ -886,7 +886,7 @@
     };
     leitor.readAsText(arquivo);
   }
- 
+
   /* =========================================================
      Navegação entre telas
      ========================================================= */
@@ -900,8 +900,9 @@
     window.scrollTo(0, 0);
     if (idTela === 'tela-consulta') renderConsulta();
     if (idTela === 'tela-notas') renderNotas();
+    if (idTela === 'tela-chat') renderChat();
   }
- 
+
   /* =========================================================
      Inteligência Artificial (opcional): Google Gemini
      Só roda quando você toca em "Perguntar à IA". Sem chave ou sem
@@ -912,7 +913,7 @@
   var CHAVE_IA = 'brt_gemini_key';
   var MODELO_IA = 'gemini-2.5-flash';
   var URL_IA = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODELO_IA + ':generateContent';
- 
+
   var PROMPT_SISTEMA =
     'Você é o assistente operacional do Terminal BRT Santa Maria (DF). ' +
     'Você atende motoristas, fiscais e passageiros que precisam saber em qual Box embarcar. ' +
@@ -926,7 +927,7 @@
     '6) Considere sempre "avisos_operacionais" ao responder. ' +
     '7) Algumas linhas (ex.: 2301, 2302 e 2303) aparecem duas vezes de propósito: uma no Box numerado de embarque e outra na categoria "Estações", que NÃO é um Box físico e só informa as estações atendidas. Para dizer onde embarcar, use sempre o Box numerado; use o registro "Estações" apenas para falar das estações. Na categoria "Estações" também há linhas de referência do Terminal BRT Gama (2202 e 2205), que não têm Box neste terminal: informe que são de referência / integração Gama e nunca invente um Box para elas. ' +
     '8) Responda em português do Brasil.';
- 
+
   /* Avisos operacionais enviados à IA junto com os dados (editar aqui quando mudarem) */
   var AVISOS_OPERACIONAIS = [
     'A linha 2302 (Box 01, paradora) atende: Estação Santos Dumont, Estação Park Way, Estação Periquito, Estação Catetinho, Terminal Asa Sul e paradas do Eixo Sul até a Rodoviária do Plano Piloto.',
@@ -935,13 +936,13 @@
     'A linha 2303 (Box 02, W3 Sul) também para na Estação Park Way. A linha 2307 (Box 05) segue do Terminal BRT Santa Maria ao SIG e até a Rodoviária do Plano Piloto.',
     'As linhas 2202 (Terminal BRT Gama para a Rodoviária do Plano Piloto) e 2205 (Terminal BRT Gama para o Plano Piloto, opera a partir das 15h) são linhas de REFERÊNCIA / integração Gama, registradas na categoria "Estações" e sem Box neste terminal.'
   ];
- 
+
   var ctrlIA = null;
- 
+
   function lerChaveIA() {
     try { return (localStorage.getItem(CHAVE_IA) || '').trim(); } catch (e) { return ''; }
   }
- 
+
   /* Contexto obrigatório: boxes e linhas atualmente salvos */
   function contextoIA() {
     var boxes = [];
@@ -960,14 +961,14 @@
     });
     return JSON.stringify({ avisos_operacionais: AVISOS_OPERACIONAIS, boxes: boxes, linhas: linhas });
   }
- 
+
   function textoDaResposta(corpo) {
     try {
       return corpo.candidates[0].content.parts
         .map(function (p) { return p.text || ''; }).join('').trim();
     } catch (e) { return ''; }
   }
- 
+
   /* Mostra **negrito** sem usar innerHTML */
   function preencherFormatado(el, texto) {
     texto.split(/\n+/).forEach(function (linha) {
@@ -984,12 +985,12 @@
       el.appendChild(p);
     });
   }
- 
+
   function fecharCardIA() {
     if (ctrlIA) { ctrlIA.abort(); ctrlIA = null; }
     $('card-ia').hidden = true;
   }
- 
+
   /* estado: 'carregando' | 'resposta' | 'aviso' | 'erro' */
   function mostrarCardIA(estado, texto, opcoes) {
     opcoes = opcoes || {};
@@ -997,7 +998,7 @@
     c.textContent = '';
     c.className = 'card-ia ' + estado;
     c.hidden = false;
- 
+
     var topo = criar('div', 'ia-topo');
     topo.appendChild(criar('span', 'ia-titulo',
       estado === 'resposta' ? '✨ RESPOSTA DA IA' : (estado === 'carregando' ? '✨ IA' : '⚠ AVISO')));
@@ -1007,9 +1008,9 @@
     fechar.addEventListener('click', fecharCardIA);
     topo.appendChild(fechar);
     c.appendChild(topo);
- 
+
     if (opcoes.pergunta) c.appendChild(criar('div', 'ia-pergunta', 'Pergunta: ' + opcoes.pergunta));
- 
+
     var corpo = criar('div', 'ia-corpo');
     if (estado === 'carregando') {
       var sp = criar('span', 'ia-spinner');
@@ -1022,7 +1023,7 @@
       corpo.appendChild(criar('p', 'ia-linha', texto));
     }
     c.appendChild(corpo);
- 
+
     if (opcoes.config) {
       var b = criar('button', 'btn btn-secundario', 'Abrir Configurações');
       b.type = 'button';
@@ -1034,7 +1035,7 @@
       c.appendChild(b);
     }
   }
- 
+
   function mensagemErroHttp(status, corpo) {
     if (status === 400 || status === 401 || status === 403) {
       return 'A IA recusou a chave (código ' + status + '). Confira a chave em Gerenciar. A busca offline continua disponível.';
@@ -1044,7 +1045,7 @@
     }
     return 'A IA está indisponível no momento (código ' + status + '). Apenas a busca offline está disponível.';
   }
- 
+
   function perguntarIA() {
     var pergunta = termoBusca.trim();
     if (!pergunta) {
@@ -1053,7 +1054,7 @@
       return;
     }
     window.scrollTo(0, 0);
- 
+
     var chave = lerChaveIA();
     if (!chave) {
       mostrarCardIA('aviso',
@@ -1065,14 +1066,14 @@
       mostrarCardIA('aviso', 'Sem internet no momento. Apenas a busca offline está disponível.');
       return;
     }
- 
+
     if (ctrlIA) ctrlIA.abort();
     var ctrl = new AbortController();
     ctrlIA = ctrl;
     var estourou = false;
     var tempo = setTimeout(function () { estourou = true; ctrl.abort(); }, 25000);
     mostrarCardIA('carregando', '', { pergunta: pergunta });
- 
+
     fetch(URL_IA, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
@@ -1113,7 +1114,7 @@
         if (ctrlIA === ctrl) ctrlIA = null;
       });
   }
- 
+
   function renderStatusChaveIA() {
     var k = lerChaveIA();
     $('status-chave-ia').textContent = k
@@ -1121,7 +1122,7 @@
       : 'Nenhuma chave salva.';
     $('btn-remover-chave').hidden = !k;
   }
- 
+
   function salvarChaveIA() {
     var v = $('campo-chave-ia').value.trim();
     if (!v) { mostrarToast('Cole a chave da API primeiro.', true); $('campo-chave-ia').focus(); return; }
@@ -1136,21 +1137,21 @@
     renderStatusChaveIA();
     mostrarToast('Chave salva.');
   }
- 
+
   function removerChaveIA() {
     if (!confirm('Remover a chave do Google Gemini deste aparelho?')) return;
     try { localStorage.removeItem(CHAVE_IA); } catch (e) { /* ignora */ }
     renderStatusChaveIA();
     mostrarToast('Chave removida.');
   }
- 
+
   function iniciarIA() {
     $('btn-ia').addEventListener('click', perguntarIA);
     $('btn-salvar-chave').addEventListener('click', salvarChaveIA);
     $('btn-remover-chave').addEventListener('click', removerChaveIA);
     renderStatusChaveIA();
   }
- 
+
   /* =========================================================
      Bloco de Notas (100% offline)
      Chaves próprias no localStorage, separadas da base de linhas:
@@ -1162,7 +1163,7 @@
   var CHAVE_LIXEIRA = 'piupiu_notas_lixeira';
   var notas = [];       // notas ativas
   var lixeira = [];     // notas excluídas (ficam na Lixeira até restaurar ou apagar de vez)
- 
+
   function carregarListaNotas(chave) {
     try {
       var bruto = localStorage.getItem(chave);
@@ -1188,7 +1189,7 @@
       });
     } catch (e) { return []; }
   }
- 
+
   function gravarLista(chave, lista) {
     try {
       localStorage.setItem(chave, JSON.stringify(lista));
@@ -1200,14 +1201,14 @@
   }
   function salvarNotas() { return gravarLista(CHAVE_NOTAS, notas); }
   function salvarLixeira() { return gravarLista(CHAVE_LIXEIRA, lixeira); }
- 
+
   /* 05/12/2026 14:32 */
   function dataHora(ms) {
     var d = new Date(ms);
     return doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1) + '/' + d.getFullYear() +
       ' ' + doisDigitos(d.getHours()) + ':' + doisDigitos(d.getMinutes());
   }
- 
+
   /* Rascunho: o que foi digitado e ainda não salvo não se perde ao fechar o app */
   function lerRascunhoNota() {
     try {
@@ -1216,7 +1217,7 @@
     } catch (e) { /* ignora */ }
     return { titulo: '', texto: '' };
   }
- 
+
   function guardarRascunhoNota() {
     if ($('campo-nota-id').value) return;   // editando uma nota existente: não mexe no rascunho
     var t = $('campo-nota-titulo').value;
@@ -1226,7 +1227,7 @@
       else localStorage.removeItem(CHAVE_RASCUNHO_NOTA);
     } catch (e) { /* ignora */ }
   }
- 
+
   function limparFormularioNota() {
     var r = lerRascunhoNota();
     $('campo-nota-id').value = '';
@@ -1236,7 +1237,7 @@
     $('btn-salvar-nota').textContent = 'Salvar nota';
     $('btn-cancelar-nota').hidden = true;
   }
- 
+
   function aoEnviarNota(ev) {
     ev.preventDefault();
     var id = $('campo-nota-id').value;
@@ -1266,7 +1267,7 @@
       mostrarToast(id ? 'Nota atualizada.' : 'Nota salva.');
     }
   }
- 
+
   function editarNota(id) {
     var n = notas.filter(function (x) { return x.id === id; })[0];
     if (!n) return;
@@ -1279,7 +1280,7 @@
     $('form-nota').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('campo-nota-texto').focus();
   }
- 
+
   /* ---- Lixeira (100% offline) ----
      "Excluir" move a nota para a Lixeira (chave piupiu_notas_lixeira). Dela é possível restaurar,
      excluir permanentemente ou esvaziar. Ações irreversíveis pedem um segundo toque no próprio botão. */
@@ -1287,7 +1288,7 @@
   var confirmandoLimpar = false, timerLimpar = null;
   var idApagando = null, timerApagando = null;
   var confirmandoEsvaziar = false, timerEsvaziar = null;
- 
+
   /* Troca as duas listas de uma vez e grava as duas chaves; se falhar, volta ao estado anterior */
   function aplicarListas(novasNotas, novaLixeira, lixeiraPrimeiro) {
     var antesN = notas, antesL = lixeira;
@@ -1297,7 +1298,7 @@
     if (!ok) { notas = antesN; lixeira = antesL; }
     return ok;
   }
- 
+
   function moverParaLixeira(ids) {
     var movidas = notas.filter(function (n) { return ids.indexOf(n.id) !== -1; });
     if (!movidas.length) return false;
@@ -1308,7 +1309,7 @@
     var restantes = notas.filter(function (n) { return ids.indexOf(n.id) === -1; });
     return aplicarListas(restantes, novaLixeira, true);   // grava a Lixeira primeiro: a nota nunca fica sem cópia
   }
- 
+
   function excluirNota(id) {
     var editando = $('campo-nota-id').value === id;
     if (!moverParaLixeira([id])) return;
@@ -1316,7 +1317,7 @@
     renderNotas();
     mostrarToast('Nota movida para a Lixeira.');
   }
- 
+
   function restaurarNota(id) {
     var n = lixeira.filter(function (x) { return x.id === id; })[0];
     if (!n) return;
@@ -1327,7 +1328,7 @@
       mostrarToast('Nota restaurada.');
     }
   }
- 
+
   /* Excluir permanentemente: 1º toque pede confirmação no botão, 2º apaga de vez */
   function apagarDeVez(id) {
     if (idApagando !== id) {
@@ -1346,7 +1347,7 @@
       renderLixeira();
     }
   }
- 
+
   function atualizarBotaoEsvaziar() {
     var b = $('btn-esvaziar-lixeira');
     var total = lixeira.length;
@@ -1357,7 +1358,7 @@
       ? 'Toque de novo para apagar ' + (total === 1 ? 'a nota' : 'as ' + total + ' notas') + ' de vez'
       : 'Esvaziar lixeira';
   }
- 
+
   function esvaziarLixeira() {
     if (!lixeira.length) return;
     if (!confirmandoEsvaziar) {
@@ -1377,7 +1378,7 @@
       atualizarBotaoEsvaziar();
     }
   }
- 
+
   /* "Limpar tudo" (aba Notas): move TODAS as notas ativas para a Lixeira. 1º toque confirma, 2º move. */
   function atualizarBotaoLimpar() {
     var b = $('btn-limpar-notas');
@@ -1389,7 +1390,7 @@
       ? 'Toque de novo para mover ' + (total === 1 ? 'a nota' : 'as ' + total + ' notas') + ' para a Lixeira'
       : 'Limpar tudo';
   }
- 
+
   function limparTudoNotas() {
     if (!notas.length) return;
     if (!confirmandoLimpar) {
@@ -1408,7 +1409,7 @@
     renderNotas();
     mostrarToast(qtd === 1 ? '1 nota movida para a Lixeira.' : qtd + ' notas movidas para a Lixeira.');
   }
- 
+
   /* Copia para a área de transferência (com plano B para navegadores sem a API moderna) */
   function copiarTexto(texto) {
     var legado = function () {
@@ -1431,7 +1432,7 @@
     }
     return legado();
   }
- 
+
   function copiarNota(id) {
     var n = notas.filter(function (x) { return x.id === id; })[0];
     if (!n) return;
@@ -1439,29 +1440,29 @@
       .then(function () { mostrarToast('Nota copiada.'); })
       .catch(function () { mostrarToast('Não foi possível copiar. Selecione o texto e copie manualmente.', true); });
   }
- 
+
   function renderAtivas() {
     var lista = notas.slice().sort(function (a, b) { return b.editadaEm - a.editadaEm; });
     var area = $('lista-notas');
     area.textContent = '';
     $('contador-notas').textContent = 'Minhas notas (' + lista.length + ')';
     atualizarBotaoLimpar();
- 
+
     if (!lista.length) {
       area.appendChild(criar('div', 'vazio-msg', 'Nenhuma nota ainda. Escreva a primeira acima.'));
       return;
     }
- 
+
     var frag = document.createDocumentFragment();
     lista.forEach(function (n) {
       var card = criar('article', 'nota');
       if (n.titulo) card.appendChild(criar('h3', 'nota-titulo', n.titulo));
       card.appendChild(criar('div', 'nota-texto', n.texto));
- 
+
       var meta = 'Criada em ' + dataHora(n.criadaEm);
       if (n.editadaEm > n.criadaEm) meta += ' · Editada em ' + dataHora(n.editadaEm);
       card.appendChild(criar('div', 'nota-meta', meta));
- 
+
       var botoes = criar('div', 'linha-botoes');
       var bCop = criar('button', 'btn btn-primario', 'Copiar');
       bCop.type = 'button';
@@ -1478,31 +1479,31 @@
       botoes.appendChild(bEd);
       botoes.appendChild(bEx);
       card.appendChild(botoes);
- 
+
       frag.appendChild(card);
     });
     area.appendChild(frag);
   }
- 
+
   function renderLixeira() {
     var itens = lixeira.slice().sort(function (a, b) { return b.excluidaEm - a.excluidaEm; });
     var area = $('lista-lixeira');
     area.textContent = '';
     $('contador-lixeira').textContent = 'Lixeira (' + itens.length + ')';
     atualizarBotaoEsvaziar();
- 
+
     if (!itens.length) {
       area.appendChild(criar('div', 'vazio-msg', 'A lixeira está vazia.'));
       return;
     }
- 
+
     var frag = document.createDocumentFragment();
     itens.forEach(function (n) {
       var card = criar('article', 'nota nota-lixeira');
       if (n.titulo) card.appendChild(criar('h3', 'nota-titulo', n.titulo));
       card.appendChild(criar('div', 'nota-texto', n.texto));
       card.appendChild(criar('div', 'nota-meta', 'Criada em ' + dataHora(n.criadaEm) + ' · Excluída em ' + dataHora(n.excluidaEm)));
- 
+
       var botoes = criar('div', 'linha-botoes');
       var bRes = criar('button', 'btn btn-primario', '↩ Restaurar');
       bRes.type = 'button';
@@ -1519,18 +1520,18 @@
     });
     area.appendChild(frag);
   }
- 
+
   function atualizarAbas() {
     $('aba-ativas').textContent = 'Notas (' + notas.length + ')';
     $('aba-lixeira').textContent = '🗑 Lixeira (' + lixeira.length + ')';
   }
- 
+
   function renderNotas() {
     renderAtivas();
     renderLixeira();
     atualizarAbas();
   }
- 
+
   function mostrarVisao(v) {
     visaoNotas = v;
     $('painel-ativas').hidden = v !== 'ativas';
@@ -1541,7 +1542,7 @@
     $('aba-lixeira').setAttribute('aria-selected', v === 'lixeira' ? 'true' : 'false');
     window.scrollTo(0, 0);
   }
- 
+
   function iniciarNotas() {
     notas = carregarListaNotas(CHAVE_NOTAS);
     lixeira = carregarListaNotas(CHAVE_LIXEIRA).filter(function (x) {
@@ -1559,7 +1560,234 @@
     mostrarVisao('ativas');
     renderNotas();
   }
- 
+
+  /* =========================================================
+     Chat IA (Google Gemini)
+     Usa a mesma chave do cartão "Inteligência Artificial" em Gerenciar (localStorage, nunca no código).
+     A cada pergunta envia: instruções + dados atuais (linhas, Boxes, Estações, horários) + histórico recente.
+     Sem chave ou sem internet, só o chat é afetado; o resto do app segue 100% offline.
+     ========================================================= */
+  var CHAVE_CHAT = 'piupiu_chat';
+  var MAX_CHAT_SALVO = 40;     // mensagens guardadas no aparelho
+  var MAX_CHAT_ENVIADO = 10;   // mensagens recentes enviadas à IA como histórico
+  var SUGESTOES_CHAT = [
+    'Qual box vai para Taguatinga?',
+    'Qual linha para no Park Way?',
+    'W3 Expresso no Box 06',
+    'Quais linhas vão para o Gama?'
+  ];
+  var PROMPT_CHAT = PROMPT_SISTEMA +
+    ' Você está em um chat: use o histórico recente para entender perguntas de acompanhamento. ' +
+    'Quando houver horário ou frequência nos dados (ex.: "A partir das 15h"), informe-o junto com a linha e o Box ou Estação; ' +
+    'se não constar nos dados, não invente horários.';
+
+  var chatMsgs = [];       // { papel: 'user'|'assistant'|'aviso'|'erro'|'digitando', texto, quando, config? }
+  var enviandoChat = false;
+  var ctrlChat = null;
+
+  function carregarChat() {
+    try {
+      var l = JSON.parse(localStorage.getItem(CHAVE_CHAT) || '[]');
+      if (!Array.isArray(l)) return [];
+      return l.filter(function (m) {
+        return m && (m.papel === 'user' || m.papel === 'assistant') && String(m.texto || '').trim();
+      }).map(function (m) {
+        return { papel: m.papel, texto: String(m.texto).slice(0, 4000), quando: Number(m.quando) || 0 };
+      }).slice(-MAX_CHAT_SALVO);
+    } catch (e) { return []; }
+  }
+
+  /* Só perguntas e respostas ficam salvas; avisos e "consultando" são temporários */
+  function salvarChat() {
+    var l = chatMsgs.filter(function (m) { return m.papel === 'user' || m.papel === 'assistant'; })
+      .slice(-MAX_CHAT_SALVO)
+      .map(function (m) { return { papel: m.papel, texto: m.texto, quando: m.quando }; });
+    try { localStorage.setItem(CHAVE_CHAT, JSON.stringify(l)); } catch (e) { /* ignora */ }
+  }
+
+  function horaMsg(ms) {
+    var d = new Date(ms);
+    return doisDigitos(d.getHours()) + ':' + doisDigitos(d.getMinutes());
+  }
+
+  /* Histórico no formato do Gemini: começa no usuário e alterna usuário/modelo */
+  function historicoParaApi() {
+    var base = chatMsgs.filter(function (m) { return m.papel === 'user' || m.papel === 'assistant'; })
+      .slice(-MAX_CHAT_ENVIADO);
+    var out = [];
+    base.forEach(function (m) {
+      var role = m.papel === 'user' ? 'user' : 'model';
+      var ult = out[out.length - 1];
+      if (ult && ult.role === role) ult.parts[0].text += '\n' + m.texto;
+      else out.push({ role: role, parts: [{ text: m.texto }] });
+    });
+    while (out.length && out[0].role !== 'user') out.shift();
+    return out;
+  }
+
+  function criarBalao(m) {
+    var linha = criar('div', 'balao-linha ' + m.papel);
+    var b = criar('div', 'balao ' + m.papel);
+    if (m.papel === 'digitando') {
+      var sp = criar('span', 'ia-spinner');
+      sp.setAttribute('aria-hidden', 'true');
+      b.appendChild(sp);
+      b.appendChild(criar('span', 'balao-texto', 'Consultando IA...'));
+    } else if (m.papel === 'assistant') {
+      preencherFormatado(b, m.texto);
+    } else {
+      b.appendChild(criar('p', 'balao-texto', m.texto));
+    }
+    if (m.quando && (m.papel === 'user' || m.papel === 'assistant')) {
+      b.appendChild(criar('div', 'balao-hora', horaMsg(m.quando)));
+    }
+    if (m.config) {
+      var btn = criar('button', 'btn btn-secundario', 'Abrir Configurações');
+      btn.type = 'button';
+      btn.addEventListener('click', function () {
+        irPara('tela-gerenciar');
+        $('cartao-ia').scrollIntoView({ block: 'start' });
+        $('campo-chave-ia').focus();
+      });
+      b.appendChild(btn);
+    }
+    linha.appendChild(b);
+    return linha;
+  }
+
+  function renderChat() {
+    var area = $('chat-msgs');
+    area.textContent = '';
+    if (!chatMsgs.length) {
+      area.appendChild(criarBalao({
+        papel: 'assistant',
+        texto: 'Olá! Pergunte sobre **linhas**, **Boxes** e **Estações** do terminal. Respondo com base nos dados salvos neste aparelho.'
+      }));
+    }
+    chatMsgs.forEach(function (m) { area.appendChild(criarBalao(m)); });
+    $('btn-limpar-chat').hidden = !chatMsgs.length;
+    // só rola quando a aba do chat está aberta (não mexe na rolagem das outras telas)
+    if (String($('tela-chat').className).indexOf('ativa') !== -1) window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function atualizarEstadoChat() {
+    $('btn-enviar-chat').disabled = enviandoChat;
+  }
+
+  function avisoChat(papel, texto, config) {
+    chatMsgs.push({ papel: papel, texto: texto, quando: 0, config: !!config });
+    renderChat();
+  }
+
+  function enviarChat(textoOpc) {
+    if (enviandoChat) return;
+    var campo = $('campo-chat');
+    var pergunta = String(textoOpc != null ? textoOpc : campo.value).trim();
+    if (!pergunta) return;
+
+    // avisos antigos saem da conversa a cada nova tentativa
+    chatMsgs = chatMsgs.filter(function (m) { return m.papel !== 'aviso' && m.papel !== 'erro'; });
+
+    var chave = lerChaveIA();
+    if (!chave) {
+      campo.value = pergunta;   // não perde o que foi digitado
+      avisoChat('aviso', 'Para usar o Chat IA, cadastre sua chave do Google Gemini na aba Gerenciar (cartão Inteligência Artificial). A busca offline continua disponível.', true);
+      return;
+    }
+    if (navigator.onLine === false) {
+      campo.value = pergunta;
+      avisoChat('aviso', 'Sem internet no momento. O Chat IA precisa de internet. A busca, as Notas e os demais recursos continuam funcionando offline.');
+      return;
+    }
+
+    campo.value = '';
+    chatMsgs.push({ papel: 'user', texto: pergunta, quando: Date.now() });
+    salvarChat();
+    var digitando = { papel: 'digitando', texto: '', quando: 0 };
+    chatMsgs.push(digitando);
+    enviandoChat = true;
+    atualizarEstadoChat();
+    renderChat();
+
+    var ctrl = new AbortController();
+    ctrlChat = ctrl;
+    var estourou = false;
+    var tempo = setTimeout(function () { estourou = true; ctrl.abort(); }, 25000);
+    var tirarDigitando = function () { chatMsgs = chatMsgs.filter(function (m) { return m !== digitando; }); };
+
+    fetch(URL_IA, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: PROMPT_CHAT + '\n\nDADOS DO TERMINAL (JSON):\n' + contextoIA() }] },
+        contents: historicoParaApi(),
+        generationConfig: { temperature: 0.2, maxOutputTokens: 500, thinkingConfig: { thinkingBudget: 0 } }
+      })
+    })
+      .then(function (resp) {
+        return resp.json().catch(function () { return null; }).then(function (corpo) {
+          return { ok: resp.ok, status: resp.status, corpo: corpo };
+        });
+      })
+      .then(function (r) {
+        if (ctrlChat !== ctrl) return;
+        tirarDigitando();
+        if (!r.ok) { chatMsgs.push({ papel: 'erro', texto: mensagemErroHttp(r.status, r.corpo), quando: 0 }); return; }
+        var texto = textoDaResposta(r.corpo);
+        if (!texto) {
+          chatMsgs.push({ papel: 'aviso', texto: 'A IA não devolveu resposta para essa pergunta. Tente reformular ou use a busca offline.', quando: 0 });
+          return;
+        }
+        chatMsgs.push({ papel: 'assistant', texto: texto, quando: Date.now() });
+        salvarChat();
+      })
+      .catch(function () {
+        if (ctrlChat !== ctrl) return;   // conversa limpa durante a consulta
+        tirarDigitando();
+        chatMsgs.push({
+          papel: 'aviso',
+          texto: estourou
+            ? 'A IA demorou demais para responder. O chat precisa de internet; os demais recursos continuam offline.'
+            : 'Não consegui falar com a IA agora (sem internet ou conexão bloqueada). Os demais recursos continuam funcionando offline.',
+          quando: 0
+        });
+      })
+      .then(function () {
+        clearTimeout(tempo);
+        if (ctrlChat !== ctrl) return;
+        ctrlChat = null;
+        enviandoChat = false;
+        atualizarEstadoChat();
+        renderChat();
+      });
+  }
+
+  function limparChat() {
+    if (ctrlChat) { ctrlChat.abort(); ctrlChat = null; }
+    enviandoChat = false;
+    chatMsgs = [];
+    try { localStorage.removeItem(CHAVE_CHAT); } catch (e) { /* ignora */ }
+    atualizarEstadoChat();
+    renderChat();
+    mostrarToast('Conversa limpa.');
+  }
+
+  function iniciarChat() {
+    chatMsgs = carregarChat();
+    var caixa = $('chat-sugestoes');
+    SUGESTOES_CHAT.forEach(function (s) {
+      var b = criar('button', 'chip-chat', s);
+      b.type = 'button';
+      b.addEventListener('click', function () { enviarChat(s); });
+      caixa.appendChild(b);
+    });
+    $('form-chat').addEventListener('submit', function (ev) { ev.preventDefault(); enviarChat(); });
+    $('btn-limpar-chat').addEventListener('click', limparChat);
+    atualizarEstadoChat();
+    renderChat();
+  }
+
   /* =========================================================
      Inicialização
      ========================================================= */
@@ -1567,7 +1795,7 @@
     renderConsulta();
     renderListaCadastradas();
   }
- 
+
   function iniciar() {
     // Busca instantânea
     $('busca').addEventListener('input', function (e) {
@@ -1575,7 +1803,7 @@
       renderFiltroAtivo();
       renderResultados();
     });
- 
+
     $('btn-limpar-busca').addEventListener('click', function () {
       termoBusca = '';
       $('busca').value = '';
@@ -1583,21 +1811,21 @@
       renderResultados();
       $('busca').focus();
     });
- 
+
     $('btn-limpar-box').addEventListener('click', function () {
       boxSelecionado = null;
       renderConsulta();
     });
- 
+
     // Navegação
     document.querySelectorAll('.nav-btn').forEach(function (b) {
       b.addEventListener('click', function () { irPara(b.getAttribute('data-alvo')); });
     });
- 
+
     // Formulário
     $('form-linha').addEventListener('submit', aoEnviarFormulario);
     $('btn-cancelar').addEventListener('click', limparFormulario);
- 
+
     // Backup
     $('btn-exportar').addEventListener('click', exportarJSON);
     $('btn-importar').addEventListener('click', function () { $('arquivo-importar').click(); });
@@ -1605,19 +1833,20 @@
       importarJSON(e.target.files[0]);
       e.target.value = '';
     });
- 
+
     iniciarIA();
     iniciarNotas();
+    iniciarChat();
     limparFormulario();
     renderTudo();
   }
- 
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar);
   } else {
     iniciar();
   }
- 
+
   /* =========================================================
      Service Worker (offline)
      ========================================================= */
