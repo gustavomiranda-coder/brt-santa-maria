@@ -1,6 +1,6 @@
 /* Service Worker: cache offline com atualização em segundo plano.
    Ao alterar qualquer arquivo do app, aumente o número da versão abaixo. */
-const VERSAO = 'brt-consulta-v19';
+const VERSAO = 'brt-consulta-v22';
 
 const ARQUIVOS = [
   './',
@@ -30,10 +30,15 @@ self.addEventListener('activate', (evento) => {
 
 self.addEventListener('fetch', (evento) => {
   const req = evento.request;
-  if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
+
+  // O Service Worker só cuida de arquivos GET do PRÓPRIO site (cache offline).
+  // Qualquer outra requisição NÃO passa por aqui: o navegador faz a chamada normal na rede.
+  // Isso inclui a API do Google Gemini (generativelanguage.googleapis.com), outros domínios e todo POST.
+  if (url.hostname.endsWith('googleapis.com')) return;
   if (url.origin !== self.location.origin) return;
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  if (req.method !== 'GET') return;
 
   evento.respondWith(
     caches.match(req, { ignoreSearch: true }).then((emCache) => {
